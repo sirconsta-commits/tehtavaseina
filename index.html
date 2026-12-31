@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tehtäväseinä</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9fZyGSxY0h1S1etoRSJhevc+uzkuxPlbx5Smg/WL/GM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N4ytduEXUA3kfhPqg9T18AkQCOq+98R39mYPxLgZZOQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
@@ -69,6 +69,19 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 .slot.mit label b{font-size:28px}
 .slot.mit textarea{font-size:28px}
 .slot.over{box-shadow:inset 0 0 0 3px #1d6fe0}
+@media(max-width:640px){   /* puhelin: tiivis osio, päivämäärä aina otsikon alla */
+  .today{padding-top:11px}
+  .today h2{margin-bottom:9px;font-size:19px;row-gap:0}
+  .today h2 span{flex-basis:100%}
+  .slot{grid-template-columns:max-content minmax(0,1fr);gap:8px;min-height:44px;padding-block:2px}
+  .slot label b{font-size:16px}
+  .slot label{width:118px}
+  .slot label span{font-size:12px;line-height:1.2;white-space:nowrap}
+  .slot textarea{font-size:17px;line-height:1.15;padding:4px 0 4px 4px}
+  .slot.mit{min-height:50px}
+  .slot.mit label b{font-size:20px}
+  .slot.mit textarea{font-size:19px}
+}
 
 /* Korkkitaulu */
 .board{position:relative;aspect-ratio:1;padding:2.28%;border-radius:4px;background:#b98a56 url(kuvat/taulu.webp) 0/100% 100%;box-shadow:0 2px 3px #0006,0 26px 44px -16px #000b}
@@ -77,10 +90,16 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 .zone{position:absolute;width:50%;height:50%}
 .zone:nth-of-type(2n){left:50%}
 .zone:nth-of-type(n+3){top:50%}
-.zone h2{position:absolute;top:5.2%;left:50%;translate:-50% 0;margin:0;background:#fffdf4;color:var(--z-ink);font-weight:800;font-size:max(14px,2.9cqw);line-height:1;letter-spacing:.03em;padding:.34em .7em;border-radius:2px;box-shadow:0 1px 1px #0004,0 4px 6px -2px #0007;rotate:-1.2deg}
-.zone:nth-of-type(2n) h2{rotate:1deg}
+/* Alueiden otsikot: revittyjä paperilappuja, joihin on kirjoitettu tussilla */
+.zone h2,.map .zone h3{position:absolute;top:var(--ty,2.6%);left:50%;translate:-50% 0;margin:0;isolation:isolate;color:var(--z-ink);font:400 max(clamp(17px,6.6cqw,19px),3.9cqw)/1 var(--hand);-webkit-text-stroke:.035em currentColor;letter-spacing:.05em;white-space:nowrap;padding:.62em .72em .4em;rotate:-2.4deg;filter:drop-shadow(0 1px .5px #0004) drop-shadow(1px 4px 3px #0006)}
+.zone h2::before,.map .zone h3::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(176deg,#0000001a,#0000 26%),linear-gradient(100deg,#fffef8,#f6efdc 62%,#fbf6e8);clip-path:polygon(0 3%,34% 0,71% 2%,100% 0,99.3% 34%,100% 91%,97% 94%,91% 92%,87% 95.5%,79% 94%,74% 97%,69% 95%,58% 98.5%,51% 96%,46% 97.5%,37% 94%,33% 96%,22% 93.5%,17% 97%,11% 95.5%,6% 99%,2% 96%,0 97%,.8% 52%)}
+.zone h2::after,.map .zone h3::after{content:"";position:absolute;left:50%;top:-.1em;width:.62em;aspect-ratio:1;translate:-50% 0;border-radius:50%;background:var(--pin) 0/100% 100%;box-shadow:1px 3px 3px -1px #0008}
+.zone:nth-of-type(2n) h2,.map .zone:nth-of-type(2n) h3{rotate:1.8deg}
+.zone:nth-of-type(3) h2,.map .zone:nth-of-type(3) h3{rotate:1.3deg}
+.zone:nth-of-type(4) h2,.map .zone:nth-of-type(4) h3{rotate:-1.6deg}
+.zone:nth-of-type(2n) h2::before,.map .zone:nth-of-type(2n) h3::before{scale:-1 1}
 .zone.over::before{content:"";position:absolute;inset:4.5%;background:var(--z);opacity:.28;border-radius:4px}
-#empty{position:absolute;left:50%;top:29.5%;translate:-50% -50%;rotate:-2deg;width:min(86%,400px);background:#fdeb84;padding:clamp(9px,3cqw,20px) 14px clamp(7px,2.6cqw,16px);font:clamp(16px,5.2cqw,22px)/1.2 var(--hand);text-wrap:balance;text-align:center;box-shadow:0 2px 2px #0003,0 12px 16px -8px #0009;margin:0;z-index:3}
+#empty{position:absolute;left:50%;top:calc(29% + 9px);translate:-50% -50%;rotate:-2deg;width:min(88%,400px);background:#fdeb84;padding:clamp(7px,2.8cqw,20px) 12px clamp(6px,2.4cqw,16px);font:clamp(15px,5.2cqw,22px)/1.2 var(--hand);text-wrap:balance;text-align:center;box-shadow:0 2px 2px #0003,0 12px 16px -8px #0009;margin:0;z-index:3}
 #empty[hidden]{display:none}
 
 /* Post-it */
@@ -88,7 +107,7 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 .paper{display:grid;place-items:center;width:100%;height:100%;padding:15% 4% 7%;color:var(--ink);
   background:linear-gradient(178deg,#0000000f,#0000 14%),linear-gradient(150deg,var(--p) 55%,var(--p2));
   border-radius:1px 1px 2px 14px/1px 1px 2px 4px;box-shadow:0 1px 1px #0003,1px 9px 9px -5px #000a}
-.note .paper p{margin:0;width:100%;max-height:100%;text-align:center;font-family:var(--hand);line-height:1.12;overflow:hidden;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical}
+.note .paper p{margin:0;padding-bottom:.16em;width:100%;max-height:100%;text-align:center;font-family:var(--hand);line-height:1.12;overflow:hidden;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical}
 .pin{position:absolute;left:50%;top:-3%;width:clamp(11px,14%,18px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:var(--pin,none) 0/100% 100%;box-shadow:2px 5px 4px -1px #0008}
 .note:focus-visible{z-index:90!important}
 .note.drag{transition:scale .15s;scale:1.12;z-index:99!important;cursor:grabbing}
@@ -182,6 +201,20 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 #drop div.over{background:var(--z-ink);color:#fff}
 .ghost{position:fixed;z-index:30;pointer-events:none;width:120px;height:120px;font:18px/1.15 var(--hand);rotate:-4deg;overflow:hidden;text-align:center;overflow-wrap:anywhere}
 
+/* Vihkon otsikoiden muokkaus */
+#nameBtn{position:relative;display:flex;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;margin:20px 0 0 auto;padding:0;color:var(--ink)}
+#nameBtn::after{content:"";position:absolute;inset:-4px}
+#nameBtn svg{width:22px;height:22px}
+#names{width:min(100% - 32px,380px);height:fit-content;max-height:calc(100dvh - 24px);overflow-y:auto;margin:max(12px,7vh) auto auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 24px 60px #000a}
+#names::backdrop{background:#0b222699}
+#names h2{outline:0;margin:0 0 14px;font-size:20px;line-height:1.2}
+#names label{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:10px;margin-top:8px;font-size:15px;color:var(--soft)}
+#names input{width:100%;height:46px;border:1px solid #0000;border-radius:6px;background:var(--p);color:var(--ink);font:700 17px/1.2 var(--ui);padding:0 12px}
+#names input::placeholder{color:var(--ink);opacity:.62;font-weight:500}
+#names p{margin:12px 0 0;font-size:15px;line-height:1.35;color:var(--soft)}
+#names .foot{display:flex;gap:8px;margin-top:16px}
+#names .foot .btn{flex:1}
+
 /* Taulun ohje */
 #infoBtn{position:relative;justify-self:end;align-self:start;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;margin:calc(12px - clamp(24px,4vw,40px)) 0 -40px;padding:0;color:var(--ink);z-index:1}
 #infoBtn::after{content:"";position:absolute;inset:-4px}   /* sormelle riittävä osuma-ala */
@@ -200,8 +233,8 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 .axis.y svg{width:16px;height:0;min-height:100%}
 .axis b{font-weight:800}
 .map .board{padding:2.28%;box-shadow:0 1px 2px #0005,0 10px 18px -10px #0009}
-.map .zone h3{position:absolute;top:7%;left:50%;translate:-50% 0;margin:0;background:#fffdf4;color:var(--z-ink);font-weight:800;font-size:clamp(14px,4.4cqw,20px);line-height:1;letter-spacing:.03em;padding:.34em .6em;border-radius:2px;box-shadow:0 1px 1px #0004,0 4px 6px -2px #0007;white-space:nowrap}
-.map .zone p{position:absolute;left:9.5%;right:9.5%;top:35%;margin:0;background:#fffdf4;border-radius:2px;padding:clamp(4px,2cqw,8px) 5px;text-align:center;text-wrap:balance;font-size:clamp(13px,5.4cqw,16px);line-height:1.2;box-shadow:0 1px 1px #0003,0 6px 8px -5px #0008}
+.map .zone h3{font-size:clamp(16px,6.4cqw,24px);--ty:4%}
+.map .zone p{position:absolute;left:9.5%;right:9.5%;top:38%;margin:0;background:#fffdf4;border-radius:2px;padding:clamp(4px,2cqw,8px) 5px;text-align:center;text-wrap:balance;font-size:clamp(13px,5.4cqw,16px);line-height:1.2;box-shadow:0 1px 1px #0003,0 6px 8px -5px #0008}
 @media(max-width:340px){.map .zone p{left:7%;right:7%;padding-inline:1px}}
 #guide .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
 #guide .foot p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}
@@ -272,6 +305,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
     <section class="book" aria-labelledby="todoTitle">
       <h2 id="todoTitle">TO-DO</h2>
       <div class="spread" id="spread"></div>
+      <button class="btn" id="nameBtn" type="button" aria-haspopup="dialog" aria-label="Muokkaa vihkon otsikoita" title="Muokkaa vihkon otsikoita"></button>
     </section>
   </main>
 </div>
@@ -289,6 +323,15 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
   <h2 id="pickTitle"></h2>
   <div class="zones"></div>
   <div class="foot"><button class="btn" id="pickOff">Ota pois seinältä</button><button class="btn" id="pickClose">Peruuta</button></div>
+</dialog>
+
+<dialog id="names" aria-labelledby="namesTitle">
+  <form method="dialog">
+    <h2 id="namesTitle" tabindex="-1">Muokkaa vihkon otsikoita</h2>
+    <div id="nameList"></div>
+    <p>Jos jätät kentän tyhjäksi, alkuperäinen otsikko palaa.</p>
+    <div class="foot"><button class="btn" id="namesClose" type="button">Peruuta</button><button class="btn dark">Tallenna</button></div>
+  </form>
 </dialog>
 
 <dialog id="guide" aria-labelledby="guideTitle">
@@ -338,7 +381,7 @@ const ICONS = {
   x: 'M6 6l12 12M18 6L6 18', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', note: 'M5 4h14v10l-6 6H5zM19 14h-6v6',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', flip: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
-  pen: 'M4 20l1-5L16 4l4 4L9 19z', wall: 'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19'
+  pen: 'M4 20l1-5L16 4l4 4L9 19z', edit: 'M11.5 5H4v15h15v-7.5M9 15l.8-3.8L18.2 2.8l3 3-8.4 8.4z', wall: 'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19'
 };
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`; return t.content.firstChild; };
 const icBtn = (n, label, fn, cls = '') => { const b = el('button', { type: 'button', className: 'ic ' + cls, title: label, onclick: fn }, icon(n)); b.setAttribute('aria-label', label); return b; };
@@ -347,14 +390,15 @@ const ZONES = [['someday', 'SOMEDAY'], ['obs', 'OBS!'], ['vip', 'VIP'], ['prio',
 const ZNAME = Object.fromEntries(ZONES);
 const RANK = { prio: 0, obs: 1, vip: 2, someday: 3 };                                        // prioriteettijärjestys vihkossa
 const CATS = [['business', 'Bisnes'], ['some', 'Some'], ['oppiminen', 'Oppiminen'], ['muut', 'Muut']];
-const CNAME = Object.fromEntries(CATS);
+const CNAME = Object.fromEntries(CATS);                                                      // oletusnimet; käyttäjän omat nimet ovat tiedossa 'otsikot'
 const SNAME = { mit: 'MIT', sit1: '1 SIT', sit2: '2 SIT', sat: '1 SAT' }, SLOTS = Object.keys(SNAME);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ms = n => calm ? 1 : n;
 const played = (a, n) => Promise.race([a.finished.catch(() => {}), new Promise(r => setTimeout(r, ms(n) + 60))]);   // ei jää odottamaan pysähtynyttä animaatiota
 
 /* ---------- Tallennus ----------
-   docs on ainoa totuus: 't-<id>' = tehtävä, 'focus-<paikka>' = MIT/SIT/SAT, 'wall' = seinä, 'ohje' = taulun ohje on nähty.
+   docs on ainoa totuus: 't-<id>' = tehtävä, 'focus-<paikka>' = MIT/SIT/SAT, 'wall' = seinä, 'ohje' = taulun ohje on nähty,
+   'otsikot' = vihkon omat otsikot.
    Paikallisesti avattuna tiedot ovat localStoragessa, julkaistuna sivuna käyttäjän
    omassa yksityisessä tietokannassa. Lähettämättömät muutokset odottavat outboxissa. */
 const KEY = 'tehtavaseina.v1';
@@ -621,6 +665,34 @@ const colEls = CATS.map(([c, name]) => {
   col.addEventListener('pointerleave', () => { clearTimeout(hoverT); hoverT = null; if (quiet === c) quiet = null; });
   $('spread').append(col); return col;
 });
+/* Otsikot: käyttäjä voi nimetä sarakkeet uudelleen. Tehtävät kuuluvat sarakkeen tunnukseen, joten nimen vaihto ei siirrä niitä. */
+const NKEY = KEY + '.otsikot', names = $('names');
+let ownNames = readLS(NKEY);               // omat otsikot näkyvät heti, jo ennen kuin tiedot on ladattu
+const nameOf = c => ownNames[c] || CNAME[c];
+function renderNames(loaded = true) {
+  if (loaded) { ownNames = {}; for (const [c] of CATS) if (typeof docs.otsikot?.[c] === 'string' && docs.otsikot[c]) ownNames[c] = docs.otsikot[c]; writeLS(NKEY, ownNames); }
+  for (const col of colEls) {
+    const c = col.dataset.cat, n = nameOf(c), b = col.querySelector('h3 button');
+    if (b.name !== n) { b.name = n; b.textContent = soft(n); b.setAttribute('aria-label', `${n}: avaa lista`); }
+    b.style.fontSize = '';                 // pitkä nimi: enintään otsikkorivin korkeus, tarvittaessa pienempi kirjain
+    for (let f = parseFloat(getComputedStyle(b).fontSize); f > 9 && (b.offsetHeight > 38 || b.scrollWidth > b.clientWidth + 1); ) b.style.fontSize = (f -= .5) + 'px';
+  }
+  for (const o of $('catSel').options) o.textContent = nameOf(o.value);
+  if (openCat) $('pageTitle').textContent = nameOf(openCat);
+}
+$('nameBtn').append(icon('edit'));
+$('nameList').append(...CATS.map(([c, name], i) => {
+  const f = el('input', { maxLength: 24, autocomplete: 'off', placeholder: name, enterKeyHint: 'done' }), l = el('label', {}, `${i + 1}. sarake`, f);
+  f.dataset.cat = c; return l;
+}));
+const nameInputs = [...$('nameList').querySelectorAll('input')];
+$('nameBtn').onclick = () => { for (const f of nameInputs) f.value = nameOf(f.dataset.cat); names.showModal(); names.scrollTop = 0; $('namesTitle').focus(); };   // näppäimistö nousee vasta, kun kenttää napauttaa
+$('namesClose').onclick = () => names.close();
+names.querySelector('form').onsubmit = () => {
+  const d = { kind: 'otsikot', updatedAt: Date.now() };
+  for (const f of nameInputs) { const c = f.dataset.cat, v = f.value.replace(/\s+/g, ' ').trim(); d[c] = v === CNAME[c] ? '' : v; }
+  if (CATS.some(([c]) => d[c] !== (docs.otsikot?.[c] || ''))) { put('otsikot', d); renderNames(); }
+};
 function renderCols() {
   for (const col of colEls) {
     const list = inCat(col.dataset.cat);
@@ -642,7 +714,7 @@ function openPage(c, col) {
   if (page.open || closing) return;
   clearTimeout(hoverT); hoverT = null;
   openCat = c; fromCol = col; page.dataset.cat = c;
-  $('pageTitle').textContent = CNAME[c]; $('addInput').value = '';
+  $('pageTitle').textContent = nameOf(c); $('addInput').value = '';
   page.showModal(); renderPage(); page.scrollTop = 0;
   if (matchMedia('(hover:hover)').matches) $('addInput').focus({ preventScroll: true });
   page.animate([{ clipPath: clip(col) }, { clipPath: 'inset(0 0 0 0 round 0px)' }], { duration: ms(300), easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -876,10 +948,10 @@ function renderDay() {
     setVal(t, d?.text || ''); grow(t);
   }
 }
-const daySize = new ResizeObserver(() => { for (const k of SLOTS) grow($('f-' + k)); for (const r of rowEls.values()) grow(r.ta); if (big.open) renderBig(true); });
+const daySize = new ResizeObserver(() => { for (const k of SLOTS) grow($('f-' + k)); for (const r of rowEls.values()) grow(r.ta); renderNames(false); if (big.open) renderBig(true); });
 addEventListener('focus', renderDay);
 
-function render() { renderWall(); renderDay(); layout(); renderCols(); renderPage(); renderBig(); }
+function render() { renderWall(); renderDay(); layout(); renderCols(); renderNames(); renderPage(); renderBig(); }
 start();
 
 /* ---------- Puhelinversio: toimii ilman nettiä ja pyytää selainta säilyttämään tiedot ---------- */
