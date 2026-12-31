@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tehtäväseinä</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N4ytduEXUA3kfhPqg9T18AkQCOq+98R39mYPxLgZZOQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tCgbrLadnKJABCzj4Bg4CyKwcMPbsYM9x88JFU/ngbw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
@@ -813,7 +813,7 @@ $('pickClose').onclick = () => pick.close();
 pick.addEventListener('click', e => { if (e.target === pick) { const r = pick.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pick.close(); } });
 
 /* ---------- Seinän valinta ---------- */
-const WALLS = [['rappaus', 'Lastalla vedetty rappaus'], ['kalkki', 'Kalkkimaali'], ['tiili', 'Maalattu tiili'], ['paneeli', 'Maalattu puupaneeli'], ['rima', 'Rimaseinä'], ['kalanruoto', 'Kalanruotopuu'], ['kaisla', 'Kaislatapetti']];
+const WALLS = [['rappaus', 'Lastalla vedetty rappaus'], ['kalkki', 'Kalkkimaali'], ['paneeli', 'Maalattu puupaneeli'], ['rima', 'Rimaseinä'], ['kalanruoto', 'Kalanruotopuu'], ['kaisla', 'Kaislatapetti']];
 const MURALS = [['oksat', 'Riippuvat oksat'], ['metsa', 'Usvainen metsä'], ['lumpeet', 'Lumpeet ja koikarpit'], ['niitty', 'Kesäniitty'], ['jarvi', 'Järvimaisema']];   // näillä on oma pystykuva puhelimelle (-p)
 const walls = $('walls'), WKEY = KEY + '.wall';
 let wallNow = null;
