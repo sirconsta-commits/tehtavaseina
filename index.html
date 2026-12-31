@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tehtäväseinä</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YkjILJJJC+z8ZN7qrszbHRkqC/6p7KLTU+cqgYOD5Sk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9fZyGSxY0h1S1etoRSJhevc+uzkuxPlbx5Smg/WL/GM='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
@@ -404,7 +404,7 @@ function ready(text) {
   document.body.classList.remove('loading'); $('main').inert = false;
   if (text) status(text, text === localNote && localBad);
   render();
-  if (!docs.ohje) openGuide(true);
+  addEventListener('scroll', offerGuide, { passive: true });
 }
 async function start() {
   document.body.classList.add('loading'); $('main').inert = true;
@@ -772,11 +772,21 @@ $('wallsClose').onclick = () => walls.close();
 walls.addEventListener('click', e => { if (e.target === walls) { const r = walls.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) walls.close(); } });
 
 /* ---------- Suuri muistilappu ---------- */
-/* ---------- Taulun ohje: avautuu itsestään ensimmäisellä kerralla, myöhemmin info-painikkeesta ---------- */
+/* ---------- Taulun ohje ----------
+   Avautuu itsestään kerran, kun käyttäjä on vierittänyt koko korkkitaulun näkyviin. Puhelinversiossa
+   vain asennetussa sovelluksessa, ei selaimessa. Muulloin ohjeen saa info-painikkeesta. */
+const PHONE = true;
+const installed = () => navigator.standalone === true || matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches;
+const guideDone = () => PHONE ? !installed() || !!docs.ohje?.asennettu : !!docs.ohje;
+function offerGuide() {
+  if (guideDone() || scrollY < 1 || drag || document.querySelector('dialog[open]') || document.activeElement?.matches('textarea,input')) return;
+  const r = document.querySelector('.board').getBoundingClientRect(), h = innerHeight;
+  if (r.bottom <= h + 1 && (r.top >= -1 || r.height > h && r.bottom > h / 2)) openGuide(true);   // näyttöä korkeampi taulu: alareuna riittää
+}
 const guide = $('guide');
 function openGuide(first) { $('guideNote').hidden = !first; guide.showModal(); guide.scrollTop = 0; if (first) $('guideTitle').focus(); }
 $('infoBtn').onclick = () => openGuide(false);
-const guideSeen = () => { if (!docs.ohje) put('ohje', { kind: 'ohje', updatedAt: Date.now() }); };
+const guideSeen = () => { if (!guideDone()) put('ohje', { kind: 'ohje', asennettu: PHONE, updatedAt: Date.now() }); };
 const closeGuide = () => { guideSeen(); guide.close(); };   // tallennus heti: selain voi lykätä close-tapahtumaa
 $('guideClose').onclick = closeGuide;
 guide.addEventListener('close', guideSeen);   // Esc ja puhelimen paluuele
