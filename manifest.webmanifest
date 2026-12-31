@@ -1,0 +1,31 @@
+{
+  "id": "/tehtavaseina/",
+  "name": "Tehtäväseinä",
+  "short_name": "Tehtäväseinä",
+  "lang": "fi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#24535a",
+  "theme_color": "#24535a",
+  "icons": [
+    {
+      "src": "kuvake-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kuvake-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "kuvake-reuna.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

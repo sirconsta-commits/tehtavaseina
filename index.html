@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Tehtäväseinä</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YkjILJJJC+z8ZN7qrszbHRkqC/6p7KLTU+cqgYOD5Sk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
+<meta name="theme-color" content="#24535a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="kuvake-192.png">
+<link rel="apple-touch-icon" href="kuvake-180.png">
+<meta name="apple-mobile-web-app-title" content="Tehtäväseinä">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Patrick+Hand&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --wall:#24535a; --wall-hi:#2f666d; --wall-lo:#1b4148;
+  --ink:#22282b; --soft:#5a6468; --paper:#fdfdfa; --rule:#b7d0de; --margin:#e58b8b;
+  --hand:"Patrick Hand","Segoe Print","Comic Sans MS",cursive;
+  --ui:Figtree,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--wall);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
+/* Seinä on oma kiinteä kerroksensa, koska iOS ei tue kiinteää taustakuvaa */
+body::before{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;background-image:var(--wallpic,linear-gradient(160deg,var(--wall-hi),var(--wall) 45%,var(--wall-lo)));background-position:50% 0;background-size:cover}
+@media(max-aspect-ratio:4/5){body.tall::before{background-image:var(--wallpic-p)}}
+button,textarea,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+textarea{resize:none}
+:focus-visible{outline:3px solid #1d6fe0;outline-offset:2px}
+.wrap{width:min(100% - 32px,900px);margin:0 auto;padding:clamp(18px,3vw,32px) 0 72px;display:grid;gap:clamp(24px,4vw,40px)}
+main{display:contents}
+body.loading main{opacity:.55}
+
+/* Aluevärit ja kategorioiden paperit */
+[data-zone=someday]{--pin:url(kuvat/nasta-someday.webp);--z:#1f6fe5;--z-hi:#7fb2ff;--z-ink:#1450b0}
+[data-zone=obs]{--pin:url(kuvat/nasta-obs.webp);--z:#f57c12;--z-hi:#ffbe7a;--z-ink:#a84300}
+[data-zone=vip]{--pin:url(kuvat/nasta-vip.webp);--z:#2a9d42;--z-hi:#86dd96;--z-ink:#19692c}
+[data-zone=prio]{--pin:url(kuvat/nasta-prio.webp);--z:#ee1c1c;--z-hi:#ff8d8d;--z-ink:#c00d0d}
+[data-cat=business]{--p:#fdeb84;--p2:#f7dc5c}
+[data-cat=some]{--p:#ffc4d4;--p2:#fba9c0}
+[data-cat=oppiminen]{--p:#d8ccfa;--p2:#c5b4f3}
+[data-cat=muut]{--p:#62dfe3;--p2:#38cdd4}
+
+/* Yläosa */
+header{position:relative;padding-top:12px;margin-bottom:-8px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 16px;color:#fff}
+h1{margin:0;font-size:clamp(36px,28px + 2.7vw,54px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+#status{margin:0;font-size:14px;color:#e4f1f2;justify-self:end}
+#wallBtn{margin-block:-5px;padding-inline:12px;color:var(--ink)}
+@media(max-width:640px){header{grid-template-columns:1fr auto;padding-top:16px;margin-bottom:9px}#status{grid-row:2;grid-column:1/-1;justify-self:start}#status:not(.bad){position:absolute;top:calc(100% + 3px)}#wallBtn{width:44px;padding:0}#wallBtn span{display:none}}
+h1,#status:not(.bad),.book>h2{text-shadow:0 1px 3px #0b2226b0}
+body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy vain ladattaessa ja ongelmissa; ruudunlukija kuulee tilan aina */
+#status.bad{background:#fff;color:#a40f0f;font-weight:600;border-radius:6px;padding:4px 10px}
+.today{background:var(--paper);border-radius:4px;box-shadow:0 1px 2px #0005,0 14px 26px -12px #0009;padding:16px clamp(14px,3vw,26px) 0;overflow:hidden}
+.today h2{margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .4em;font-size:clamp(21px,3.2vw,27px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.today h2 span{color:#c2155c;white-space:nowrap}
+.slot{display:grid;grid-template-columns:clamp(124px,24vw,184px) minmax(0,1fr);gap:14px;align-items:center;background:var(--p,#f3e8d4);margin-inline:calc(-1*clamp(14px,3vw,26px));padding:4px clamp(14px,3vw,26px);border-top:2px solid var(--paper);min-height:60px;transition:background-color .25s}
+.slot label b{display:block;font-size:19px;font-weight:800;line-height:1.15}
+.slot label span{display:block;font-size:13px;line-height:1.25;color:#444d50}
+.slot textarea{width:100%;border:0;background:none;border-radius:4px;padding:8px;font:22px/1.25 var(--hand);overflow:hidden;display:block}
+.slot textarea::placeholder{color:#6a6250;opacity:1}
+.add input::placeholder{color:#6d777b;opacity:1}
+.slot.mit{min-height:80px}
+.slot.mit label b{font-size:28px}
+.slot.mit textarea{font-size:28px}
+.slot.over{box-shadow:inset 0 0 0 3px #1d6fe0}
+
+/* Korkkitaulu */
+.board{position:relative;aspect-ratio:1;padding:2.28%;border-radius:4px;background:#b98a56 url(kuvat/taulu.webp) 0/100% 100%;box-shadow:0 2px 3px #0006,0 26px 44px -16px #000b}
+.cork{position:relative;width:100%;height:100%;container-type:inline-size;isolation:isolate}
+.cork>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.zone{position:absolute;width:50%;height:50%}
+.zone:nth-of-type(2n){left:50%}
+.zone:nth-of-type(n+3){top:50%}
+.zone h2{position:absolute;top:5.2%;left:50%;translate:-50% 0;margin:0;background:#fffdf4;color:var(--z-ink);font-weight:800;font-size:max(14px,2.9cqw);line-height:1;letter-spacing:.03em;padding:.34em .7em;border-radius:2px;box-shadow:0 1px 1px #0004,0 4px 6px -2px #0007;rotate:-1.2deg}
+.zone:nth-of-type(2n) h2{rotate:1deg}
+.zone.over::before{content:"";position:absolute;inset:4.5%;background:var(--z);opacity:.28;border-radius:4px}
+#empty{position:absolute;left:50%;top:29.5%;translate:-50% -50%;rotate:-2deg;width:min(86%,400px);background:#fdeb84;padding:clamp(9px,3cqw,20px) 14px clamp(7px,2.6cqw,16px);font:clamp(16px,5.2cqw,22px)/1.2 var(--hand);text-wrap:balance;text-align:center;box-shadow:0 2px 2px #0003,0 12px 16px -8px #0009;margin:0;z-index:3}
+#empty[hidden]{display:none}
+
+/* Post-it */
+.note{position:absolute;padding:0;border:0;background:none;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;rotate:var(--rot);transition:left .3s,top .3s,scale .18s}
+.paper{display:grid;place-items:center;width:100%;height:100%;padding:15% 4% 7%;color:var(--ink);
+  background:linear-gradient(178deg,#0000000f,#0000 14%),linear-gradient(150deg,var(--p) 55%,var(--p2));
+  border-radius:1px 1px 2px 14px/1px 1px 2px 4px;box-shadow:0 1px 1px #0003,1px 9px 9px -5px #000a}
+.note .paper p{margin:0;width:100%;max-height:100%;text-align:center;font-family:var(--hand);line-height:1.12;overflow:hidden;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical}
+.pin{position:absolute;left:50%;top:-3%;width:clamp(11px,14%,18px);aspect-ratio:1;translate:-50% 0;border-radius:50%;background:var(--pin,none) 0/100% 100%;box-shadow:2px 5px 4px -1px #0008}
+.note:focus-visible{z-index:90!important}
+.note.drag{transition:scale .15s;scale:1.12;z-index:99!important;cursor:grabbing}
+.note.drag.mini{scale:.55;opacity:.9}
+.note.away{visibility:hidden}
+@media(hover:hover){.note:hover{scale:1.06;z-index:80!important}}
+
+/* Vihko */
+.book h2{margin:0 0 12px;color:#fff;font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:800}
+.spread{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:5px;background:var(--paper);
+  box-shadow:0 1px 0 #d9d9d2,0 4px 0 -1px #f3f3ed,0 5px 0 -1px #c9c9c1,0 8px 0 -2px #eeeee8,0 9px 0 -2px #bdbdb5,0 30px 40px -18px #000c}
+.spread::after{content:"";position:absolute;inset:0;left:calc(50% - 34px);width:68px;pointer-events:none;background:linear-gradient(90deg,#0000,#0000001c 46%,#0003 50%,#0000001c 54%,#0000)}
+/* Ylin lokero (--top) on otsikolle: ensimmäinen viiva kulkee vasta sen alla */
+.col{--lh:28px;--top:42px;--bg:var(--paper);padding:0 clamp(6px,1.4vw,14px) 20px;min-height:420px;cursor:pointer;border-left:1px solid #e9a9a9;background:linear-gradient(var(--bg),var(--bg)) 0 0/100% calc(var(--top) - 1px) no-repeat,linear-gradient(#0000 calc(var(--lh) - 1px),var(--rule) 0) 0 var(--top)/100% var(--lh) var(--bg)}
+.col:first-child,.col:nth-child(3){border-left:0}
+.col h3{margin:0 -4px;height:var(--top);display:grid;place-items:center;font-size:clamp(13px,2.3vw,19px);line-height:1}
+.col h3 button{border:0;background:none;padding:.2em .4em;line-height:1.15;font-weight:700;max-width:100%}
+.col ul{list-style:none;margin:0;padding:0;font:clamp(15px,2.1vw,18px)/var(--lh) var(--hand)}
+.col li{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:radial-gradient(circle at 35% 30%,var(--z-hi),var(--z) 60%);box-shadow:1px 2px 2px #0005}
+.col .hint{color:var(--soft)}
+@media(max-width:640px){.col li{-webkit-line-clamp:3}}
+@media(hover:hover){.col:hover{--bg:#f1f7fb}}
+
+/* Huomiotussin veto otsikon takana: viistot kärjen jäljet päissä, vähän vino, muste tummuu aloituksessa ja lopetuksessa */
+.col h3 button,.bar h2{position:relative;isolation:isolate;--veto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M4.6 2.6Q5 1.7 6.4 1.7C22 1 36 2.3 52 1.6S82 .5 97.6 1.2Q99.6 1.3 99.2 3C98.4 8.6 97 15 95.8 20.4Q95.4 22 93.8 22C78 22.9 62 21.7 46 22.4S16 23.4 2.2 22.7Q.4 22.6.8 20.8C1.8 15 3.4 8.4 4.6 2.6z'/%3E%3C/svg%3E")}
+.col:nth-child(even) h3 button{--veto:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath d='M3.6 3.4Q4 2.3 5.6 2.2C20 1.2 38 1.5 55 2.2S84 2.4 98 1.6Q99.8 1.5 99.4 3.4C98.6 9 97.6 14.6 96.6 20Q96.2 21.7 94.6 21.8C80 22.8 60 22.7 44 22S14 21.4 1.8 22.2Q.2 22.3.6 20.4C1.4 14.8 2.6 9 3.6 3.4z'/%3E%3C/svg%3E")}
+.col h3 button::before,.bar h2::before{content:"";position:absolute;z-index:-1;inset:.1em -.22em .06em;transform:rotate(-1deg);
+  background:linear-gradient(97deg,var(--p2),#0000 9% 88%,var(--p2) 99%),var(--p);
+  -webkit-mask:var(--veto) 0 0/100% 100%;mask:var(--veto) 0 0/100% 100%}
+.col:nth-child(even) h3 button::before{transform:rotate(.9deg)}
+@media(max-width:400px){.col h3{font-size:clamp(12px,3.55vw,13px)}.col h3 button{padding-inline:.15em}.col h3 button::before{inset-inline:-.18em}}   /* kapea puhelin: Oppiminen mahtuu sarakkeeseen */
+
+/* Ikkunat */
+dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:none;color:var(--ink);overscroll-behavior:contain}
+#page{background:#fdfdfa;overflow-y:auto}
+#page::backdrop{background:#0b2226a0}
+#page .in{width:min(100%,940px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;padding:0 clamp(12px,3vw,32px) 0 clamp(12px,6vw,68px);position:relative}
+@media(min-width:700px){#page .in::before{content:"";position:absolute;inset:0 auto 0 48px;border-left:2px solid var(--margin)}}
+.bar{position:sticky;top:0;z-index:5;background:#fdfdfa;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px;border-bottom:2px solid var(--rule)}
+.bar h2{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.05;font-weight:800;padding:.08em .3em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #aab4b7;background:#fff;font-weight:600;line-height:1.2}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn svg,.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#rows{list-style:none;margin:0;padding:0 0 24px;flex:1;background:repeating-linear-gradient(#0000 0 54px,var(--rule) 54px 55px)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:4px;border-bottom:1px solid var(--rule);background:#fdfdfa;padding:5px 0;min-height:55px}
+.row textarea{width:100%;border:0;background:none;border-radius:4px;padding:8px 6px;font:22px/1.25 var(--hand);overflow:hidden;display:block}
+.acts{display:flex;align-items:center;gap:2px}
+.ic{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#475156;position:relative}
+.ic:disabled{opacity:.28;cursor:default}
+.ic.has::after{content:"";position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#1d6fe0}
+.grip{cursor:grab;touch-action:none}
+.grip svg{stroke-width:3.4}
+.zbtn{min-width:104px;min-height:38px;margin-right:4px;border-radius:7px;border:1.5px dashed #8b979b;background:#fff;font-size:14px;font-weight:700;padding:4px 8px}
+.zbtn[data-zone]:not([data-zone=""]){border:2px solid var(--z);color:var(--z-ink)}
+.row.lift{opacity:.35}
+.row.before{box-shadow:0 -3px 0 #1d6fe0}
+.row.after{box-shadow:0 3px 0 #1d6fe0}
+.row.new{animation:mark 1.2s}
+@keyframes mark{from{background:#fff3a3}}
+@media(hover:hover){.ic:not(:disabled):hover,.btn:not(.dark):hover{background:#e8eff1}}
+@media(max-width:640px){.row{grid-template-columns:44px minmax(0,1fr);padding-block:6px 4px}.acts{grid-column:1/-1;justify-content:flex-end}.zbtn{margin-right:auto;margin-left:6px}}
+.none{color:var(--soft);font:21px/1.4 var(--hand);padding:18px 6px}
+.add{position:sticky;bottom:0;background:#fdfdfa;display:flex;gap:10px;padding:12px 0 16px;border-top:2px solid var(--rule)}
+.add input{flex:1;min-height:48px;border:1px solid #8b979b;border-radius:8px;background:#fff;padding:6px 12px;font:21px/1.2 var(--hand)}
+
+/* Alueiden valinta */
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.zones button{min-height:48px;border-radius:6px;border:2px solid var(--z);background:#fffdf4;color:var(--z-ink);font-weight:800}
+.zones button[aria-pressed=true]{background:var(--z-ink);color:#fff}
+#pick{width:min(100% - 32px,360px);height:fit-content;margin:auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 24px 60px #000a}
+#pick::backdrop{background:#0b222699}
+#pick h2{margin:0 0 14px;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+#pick .zones{background:#b98a56 url(kuvat/taulu.webp) 50%/900px;padding:10px;border-radius:8px}
+#pick .zones button{min-height:92px;font-size:17px}
+#pick .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#pick .foot .btn{flex:1;white-space:nowrap}
+/* Seinän valinta: ikkuna jättää seinän näkyviin */
+#walls{width:min(100% - 24px,620px);height:fit-content;max-height:min(72dvh,560px);margin:auto auto 12px;background:#fff;border-radius:12px;padding:0 16px 16px;box-shadow:0 24px 60px #000a;overflow-y:auto}
+#walls::backdrop{background:#0b22264d}
+#walls .top{position:sticky;top:0;z-index:1;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+#walls h2{margin:0;font-size:20px;line-height:1.2}
+#wallList{padding-top:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+#wallList button{display:flex;flex-direction:column;justify-content:flex-start;border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:600;line-height:1.25;border-radius:8px}
+#wallList h3{grid-column:1/-1;margin:6px 0 -4px;font-size:16px;line-height:1.25}
+#wallList i{width:100%;aspect-ratio:8/5;border-radius:8px;margin-bottom:6px;background:var(--pic,linear-gradient(160deg,var(--wall-hi),var(--wall-lo))) 50%/cover}
+#wallList [aria-pressed=true] i{box-shadow:0 0 0 3px #fff,0 0 0 6px #1d6fe0}
+#drop{position:fixed;right:20px;top:90px;width:min(44vw,250px);aspect-ratio:1;z-index:20;background:#b98a56 url(kuvat/taulu.webp) 0/100% 100%;border-radius:4px;box-shadow:0 18px 40px #0008;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;pointer-events:none}
+#drop[hidden]{display:none}
+#drop div{border:3px solid var(--z);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--z-ink);background:#fffdf4d9;border-radius:3px}
+#drop div.over{background:var(--z-ink);color:#fff}
+.ghost{position:fixed;z-index:30;pointer-events:none;width:120px;height:120px;font:18px/1.15 var(--hand);rotate:-4deg;overflow:hidden;text-align:center;overflow-wrap:anywhere}
+
+/* Taulun ohje */
+#infoBtn{position:relative;justify-self:end;align-self:start;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;margin:calc(12px - clamp(24px,4vw,40px)) 0 -40px;padding:0;color:var(--ink);z-index:1}
+#infoBtn::after{content:"";position:absolute;inset:-4px}   /* sormelle riittävä osuma-ala */
+#infoBtn svg{width:32px;height:32px;fill:currentColor;stroke:none}   /* i:n muoto kuten ISO 7001 -infomerkissä */
+#infoBtn .ring{fill:none;stroke:currentColor;stroke-width:2.1}
+#guide{width:min(100% - 24px,520px);height:fit-content;max-height:calc(100dvh - 24px);margin:auto;background:#fff;border-radius:12px;padding:18px clamp(14px,4vw,24px) 20px;box-shadow:0 24px 60px #000a;overflow-y:auto}
+#guide::backdrop{background:#0b222699}
+#guide h2{margin:0 0 14px;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+#guide h2:focus{outline:0}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:8px;margin:0}
+.axis{display:grid;gap:3px;font-weight:800;font-size:16px;line-height:1.2;color:#0f4a52}
+.axis svg{display:block;width:100%;height:16px}
+.axis.x{grid-column:1/-1;margin-right:46px}
+.axis.y{grid-template-columns:16px auto;gap:4px;justify-content:start}
+.axis.y b{writing-mode:vertical-rl;align-self:start}
+.axis.y svg{width:16px;height:0;min-height:100%}
+.axis b{font-weight:800}
+.map .board{padding:2.28%;box-shadow:0 1px 2px #0005,0 10px 18px -10px #0009}
+.map .zone h3{position:absolute;top:7%;left:50%;translate:-50% 0;margin:0;background:#fffdf4;color:var(--z-ink);font-weight:800;font-size:clamp(14px,4.4cqw,20px);line-height:1;letter-spacing:.03em;padding:.34em .6em;border-radius:2px;box-shadow:0 1px 1px #0004,0 4px 6px -2px #0007;white-space:nowrap}
+.map .zone p{position:absolute;left:9.5%;right:9.5%;top:35%;margin:0;background:#fffdf4;border-radius:2px;padding:clamp(4px,2cqw,8px) 5px;text-align:center;text-wrap:balance;font-size:clamp(13px,5.4cqw,16px);line-height:1.2;box-shadow:0 1px 1px #0003,0 6px 8px -5px #0008}
+@media(max-width:340px){.map .zone p{left:7%;right:7%;padding-inline:1px}}
+#guide .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
+#guide .foot p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}
+#guide .foot .btn{flex:none;margin-left:auto;min-width:96px}
+
+/* Suuri lappu */
+#big{overflow:auto}
+#big::backdrop{background:#0a1c1fcc;animation:fade .3s}
+#big.bye::backdrop{opacity:0;transition:opacity .25s}
+@keyframes fade{from{opacity:0}}
+#big .stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:28px 16px;perspective:1500px}
+#fly{--s:min(86vw,54vh,460px);width:max(var(--s),250px);height:max(var(--s),250px);flex:none;transform-style:preserve-3d;position:relative}
+#turn{width:100%;height:100%;transform-style:preserve-3d;position:relative;cursor:pointer}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.paper{padding:13% 8% 8%;box-shadow:0 2px 3px #0004,0 30px 40px -18px #000c}
+.face .pin{width:30px;top:-10px}
+.face.back{transform:rotateY(180deg);background:linear-gradient(200deg,#0000,#0000000d),var(--p);display:flex;flex-direction:column;gap:6px;padding:6% 6% 5%;border-radius:1px 1px 14px 2px/1px 1px 4px 2px}
+#bigText{margin:0;width:100%;max-height:100%;overflow:hidden;text-align:center;font-family:var(--hand);line-height:1.12;hyphens:auto}
+#bigEdit{width:100%;height:100%;border:2px dashed #0006;background:#fff6;border-radius:6px;text-align:center;font:30px/1.15 var(--hand);padding:10px}
+.back label{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none;overflow-wrap:anywhere}
+#notes{flex:1;width:100%;border:0;border-radius:3px;padding:0 6px;background:linear-gradient(#0000 27px,#0000002b 0) 0 0/100% 28px local;font:20px/28px var(--hand);cursor:text}
+.back small{font-size:13px;color:#4a4a3c}
+.tools{width:min(100%,460px);display:grid;gap:10px;flex:none}
+.tools .zones{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tools .zones button{font-size:clamp(13px,3.4vw,15px);padding:4px}
+.tools .line{display:flex;flex-wrap:wrap;gap:8px}
+.tools .line .btn{flex:1 1 auto;padding-inline:10px;white-space:nowrap}
+@media(max-width:480px){.tools .line .btn{padding-inline:6px;font-size:15px;gap:6px}}
+.tools label{flex:1 1 170px;display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;padding-left:12px;font-weight:600}
+.tools select{flex:1;min-height:44px;border:0;background:none;border-radius:8px;font-size:16px}
+
+#toast{position:fixed;left:50%;bottom:88px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:10px;box-shadow:0 12px 30px #0009;width:max-content;max-width:calc(100% - 32px)}
+#toast[hidden]{display:none}
+#toast span{overflow-wrap:anywhere}
+#toast button{min-height:44px;padding:6px 14px;border:0;border-radius:7px;background:#fff06a;color:#22282b;font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,::backdrop{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Tehtäväseinä</h1>
+    <p id="status" role="status">Ladataan…</p>
+    <button class="btn" id="wallBtn" type="button" aria-haspopup="dialog"></button>
+  </header>
+  <main id="main">
+    <section class="today" aria-labelledby="dayTitle">
+      <h2 id="dayTitle">Päivän tärkeimmät tehtävät <span id="day"></span></h2>
+      <div class="slot mit"><label for="f-mit"><b>MIT</b><span>Most Important Task</span></label><textarea id="f-mit" rows="1" maxlength="200" placeholder="Päivän tärkein tehtävä"></textarea></div>
+      <div class="slot"><label for="f-sit1"><b>1 SIT</b><span>Small Important Task</span></label><textarea id="f-sit1" rows="1" maxlength="200" placeholder="Ensimmäinen tärkeä lisätehtävä"></textarea></div>
+      <div class="slot"><label for="f-sit2"><b>2 SIT</b><span>Small Important Task</span></label><textarea id="f-sit2" rows="1" maxlength="200" placeholder="Toinen tärkeä lisätehtävä"></textarea></div>
+      <div class="slot"><label for="f-sat"><b>1 SAT</b><span>Small Additional Task</span></label><textarea id="f-sat" rows="1" maxlength="200" placeholder="Pienempi lisätehtävä"></textarea></div>
+    </section>
+
+    <section class="board" aria-label="Tehtäväseinä">
+      <div class="cork" id="cork">
+        <img id="strings" src="kuvat/narut.webp" alt="" draggable="false">
+        <section class="zone" data-zone="someday"><h2>SOMEDAY</h2></section>
+        <section class="zone" data-zone="obs"><h2>OBS!</h2></section>
+        <section class="zone" data-zone="vip"><h2>VIP</h2></section>
+        <section class="zone" data-zone="prio"><h2>PRIO</h2></section>
+        <p id="empty" hidden>Kirjoita tehtävä alla olevaan vihkoon ja siirrä se sieltä taululle haluamaasi osioon tärkeyden ja kiireellisyyden perusteella.</p>
+      </div>
+    </section>
+    <button class="btn" id="infoBtn" type="button" aria-haspopup="dialog" aria-label="Taulun ohje" title="Taulun ohje"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="16" cy="16" r="14.7"/><circle cx="15.9" cy="8.9" r="2.35"/><path d="M12.2 13.1h5.4q.6 0 .6.6v8.5h1.6q.7 0 .7.7v1.2q0 .7-.7.7h-7.6q-.7 0-.7-.7v-1.2q0-.7.7-.7h1.6v-6.5h-1.6q-.7 0-.7-.7v-1.2q0-.7.7-.7z"/></svg></button>
+
+    <section class="book" aria-labelledby="todoTitle">
+      <h2 id="todoTitle">TO-DO</h2>
+      <div class="spread" id="spread"></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="page" aria-labelledby="pageTitle">
+  <div class="in">
+    <div class="bar"><h2 id="pageTitle"></h2><button class="btn" id="pageClose"></button></div>
+    <ul id="rows"></ul>
+    <form class="add" id="addForm"><label class="sr" for="addInput">Uusi tehtävä</label><input id="addInput" maxlength="200" autocomplete="off" placeholder="Uusi tehtävä"><button class="btn dark">Lisää</button></form>
+  </div>
+  <div id="drop" hidden></div>
+</dialog>
+
+<dialog id="pick" aria-labelledby="pickTitle">
+  <h2 id="pickTitle"></h2>
+  <div class="zones"></div>
+  <div class="foot"><button class="btn" id="pickOff">Ota pois seinältä</button><button class="btn" id="pickClose">Peruuta</button></div>
+</dialog>
+
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle" tabindex="-1">Mihin kohtaan taulua tehtävä kuuluu?</h2>
+  <div class="map">
+    <div class="axis x"><b>Kiireellisyys kasvaa</b><svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gx"><stop stop-color="#b9d6d8"/><stop offset="1" stop-color="#0f4a52"/></linearGradient></defs><path fill="url(#gx)" d="M0 7L280 4V0L300 8L280 16V12L0 9z"/></svg></div>
+    <div class="board"><div class="cork">
+        <img src="kuvat/narut.webp" alt="" draggable="false">
+        <section class="zone" data-zone="someday"><h3>SOMEDAY</h3><p>Ei kiireellinen,<br>vähemmän tärkeä</p></section>
+        <section class="zone" data-zone="obs"><h3>OBS!</h3><p>Kiireellinen,<br>vähemmän tärkeä</p></section>
+        <section class="zone" data-zone="vip"><h3>VIP</h3><p>Tärkeä,<br>ei kiireellinen</p></section>
+        <section class="zone" data-zone="prio"><h3>PRIO</h3><p>Tärkeä ja<br>kiireellinen</p></section>
+    </div></div>
+    <div class="axis y"><svg viewBox="0 0 16 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gy" x2="0" y2="1"><stop stop-color="#b9d6d8"/><stop offset="1" stop-color="#0f4a52"/></linearGradient></defs><path fill="url(#gy)" d="M7 0L4 280H0L8 300L16 280H12L9 0z"/></svg><b>Tärkeys kasvaa</b></div>
+  </div>
+  <div class="foot"><p id="guideNote">Löydät ohjeen myöhemmin taulun alta.</p><button class="btn dark" id="guideClose">Selvä</button></div>
+</dialog>
+
+<dialog id="walls" aria-labelledby="wallsTitle">
+  <div class="top"><h2 id="wallsTitle">Valitse seinä</h2><button class="btn dark" id="wallsClose">Valmis</button></div>
+  <div id="wallList"></div>
+</dialog>
+
+<dialog id="big" aria-label="Muistilappu">
+  <div class="stage">
+    <div id="fly">
+      <div id="turn">
+        <div class="face paper" id="front"><i class="pin"></i><p id="bigText"></p><textarea id="bigEdit" maxlength="200" aria-label="Tehtävän nimi" hidden></textarea></div>
+        <div class="face paper back" id="back"><label for="notes" id="backTitle"></label><textarea id="notes" maxlength="20000" placeholder="Kirjoita muistiinpanoja…"></textarea><small>Tallentuu automaattisesti. Käännä lappu napauttamalla sen reunaa.</small></div>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="line"><button class="btn dark" id="flipBtn"></button><button class="btn" id="editBtn"></button><button class="btn" id="bigClose"></button></div>
+      <div class="zones"></div>
+      <div class="line"><label>Lista <select id="catSel"></select></label><button class="btn" id="offBtn">Ota pois seinältä</button></div>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" hidden><span></span><button>Kumoa</button></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const ICONS = {
+  x: 'M6 6l12 12M18 6L6 18', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', note: 'M5 4h14v10l-6 6H5zM19 14h-6v6',
+  grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', flip: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
+  pen: 'M4 20l1-5L16 4l4 4L9 19z', wall: 'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19'
+};
+const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`; return t.content.firstChild; };
+const icBtn = (n, label, fn, cls = '') => { const b = el('button', { type: 'button', className: 'ic ' + cls, title: label, onclick: fn }, icon(n)); b.setAttribute('aria-label', label); return b; };
+
+const ZONES = [['someday', 'SOMEDAY'], ['obs', 'OBS!'], ['vip', 'VIP'], ['prio', 'PRIO']];   // taulun järjestys
+const ZNAME = Object.fromEntries(ZONES);
+const RANK = { prio: 0, obs: 1, vip: 2, someday: 3 };                                        // prioriteettijärjestys vihkossa
+const CATS = [['business', 'Bisnes'], ['some', 'Some'], ['oppiminen', 'Oppiminen'], ['muut', 'Muut']];
+const CNAME = Object.fromEntries(CATS);
+const SNAME = { mit: 'MIT', sit1: '1 SIT', sit2: '2 SIT', sat: '1 SAT' }, SLOTS = Object.keys(SNAME);
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ms = n => calm ? 1 : n;
+const played = (a, n) => Promise.race([a.finished.catch(() => {}), new Promise(r => setTimeout(r, ms(n) + 60))]);   // ei jää odottamaan pysähtynyttä animaatiota
+
+/* ---------- Tallennus ----------
+   docs on ainoa totuus: 't-<id>' = tehtävä, 'focus-<paikka>' = MIT/SIT/SAT, 'wall' = seinä, 'ohje' = taulun ohje on nähty.
+   Paikallisesti avattuna tiedot ovat localStoragessa, julkaistuna sivuna käyttäjän
+   omassa yksityisessä tietokannassa. Lähettämättömät muutokset odottavat outboxissa. */
+const KEY = 'tehtavaseina.v1';
+let docs = {}, coll = null, out = {}, outKey = '', stopped = false, retry = 0;
+const timers = {}, busy = {};
+
+const status = (text, bad) => { const s = $('status'); if (s.textContent !== text) s.textContent = text; s.classList.toggle('bad', !!bad); };
+const readLS = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+const writeLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+function put(id, data) {
+  if (data) docs[id] = data; else delete docs[id];
+  if (coll) {
+    out[id] = data || null; writeLS(outKey, out);
+    if (!stopped && !$('status').classList.contains('bad')) status('Tallennetaan…');   // varoitus pysyy, kunnes tallennus onnistuu
+    clearTimeout(timers[id]); timers[id] = setTimeout(send, 450, id);
+  } else {
+    writeLS(KEY, docs) ? status(localNote, localBad) : status('Tallennus ei onnistu tässä selaimessa', true);
+  }
+}
+async function send(id) {
+  if (busy[id] || stopped || !(id in out)) return;
+  busy[id] = true;
+  const v = out[id]; let again = 0;
+  try {
+    await (v ? coll.doc(id).set(v) : coll.doc(id).delete());
+    if (out[id] === v) { delete out[id]; writeLS(outKey, out); } else again = 50;
+    retry = 0;
+  } catch (e) {
+    if (e?.code === 'quota_exceeded') { status('Tallennustila on täynnä – poista tehtäviä', true); }
+    else if (['revoked', 'not_granted', 'capability_disabled', 'capability_removed', 'invalid_argument', 'transform_error'].includes(e?.code)) {
+      stopped = true; status('Tallennus katkesi – lataa sivu uudelleen', true);
+    } else { again = Math.min(30000, 2000 * 2 ** retry++); status('Ei yhteyttä – muutokset odottavat tallennusta', true); }
+  }
+  busy[id] = false;
+  if (again) timers[id] = setTimeout(send, again, id);
+  else if (!Object.keys(out).length) status('Tallennettu');
+}
+const localNote = 'Tallentuu vain tähän selaimeen', localBad = !!window.claude?.use;   // claude.ai:ssa tämä on ongelma, omalla koneella ei
+function startLocal() {
+  docs = readLS(KEY);
+  addEventListener('storage', e => { if (e.key === KEY) { docs = readLS(KEY); render(); } });
+  ready(writeLS(KEY + '.test', 1) ? localNote : '');
+  if (!writeLS(KEY + '.test', 1)) status('Tallennus ei onnistu tässä selaimessa', true);
+}
+function ready(text) {
+  document.body.classList.remove('loading'); $('main').inert = false;
+  if (text) status(text, text === localNote && localBad);
+  render();
+  if (!docs.ohje) openGuide(true);
+}
+async function start() {
+  document.body.classList.add('loading'); $('main').inert = true;
+  if (!window.claude?.use) return startLocal();
+  const slow = setTimeout(() => status('Tallennettuja tehtäviä ei saada vielä ladattua. Yritetään edelleen…', true), 10000);
+  let db = null, uid = null;
+  try { const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]); db = d; uid = u && await u.id(); } catch {}
+  if (!db || !uid) { clearTimeout(slow); return startLocal(); }
+  coll = db.collection('data/users/' + uid);
+  outKey = KEY + '.out.' + uid; out = readLS(outKey);
+  let first = true;
+  coll.onSnapshot(snap => {
+    if (first && snap.metadata.fromCache && snap.empty) return;
+    const next = {};
+    for (const d of snap.docs) next[d.id] = { ...d.data() };
+    for (const id in out) {
+      if (!out[id]) delete next[id];
+      else if ((next[id]?.updatedAt || 0) > out[id].updatedAt) delete out[id];
+      else next[id] = out[id];
+    }
+    docs = next;
+    if (!snap.metadata.fromCache) clearTimeout(slow);
+    if (first) { first = false; ready('Tallennettu'); for (const id in out) send(id); }
+    else render();
+  }, () => { clearTimeout(slow); stopped = true; status('Yhteys tallennukseen katkesi – lataa sivu uudelleen', true); });
+}
+addEventListener('visibilitychange', () => { if (document.hidden && coll) for (const id in out) { clearTimeout(timers[id]); send(id); } });
+
+/* ---------- Tehtävämalli ---------- */
+const all = () => Object.values(docs).filter(d => d.kind === 'task');
+const get = id => docs['t-' + id];
+const inCat = c => all().filter(t => t.cat === c).sort((a, b) =>
+  (RANK[a.zone] ?? 9) - (RANK[b.zone] ?? 9) || (a.zone ? a.wallOrder - b.wallOrder : a.order - b.order) || a.createdAt - b.createdAt);
+const groupOf = t => inCat(t.cat).filter(o => o.zone === t.zone);
+
+function patch(id, p) {
+  put('t-' + id, { ...get(id), ...p, updatedAt: Date.now() });
+  if (p.title) for (const k of SLOTS) if (docs['focus-' + k]?.taskId === id) setSlot(k, p.title, id);
+  render();
+}
+/* Päivän kohta: taskId kertoo, että teksti on seinältä raahatun tehtävän nimi ja seuraa sitä.
+   Kun kohtaan kirjoittaa itse, yhteys katkeaa eikä alkuperäinen tehtävä muutu. */
+const setSlot = (k, text, taskId = null) => put('focus-' + k, { kind: 'focus', text, taskId, updatedAt: Date.now() });
+function noteToSlot(id, k) {
+  if (docs['focus-' + k]?.taskId === id) return;
+  const old = SLOTS.map(s => [s, docs['focus-' + s]]).filter(([s, d]) => s === k || d?.taskId === id);
+  for (const [s] of old) s === k ? setSlot(k, get(id).title, id) : setSlot(s, '');
+  render();
+  toast(`${SNAME[k]}: ${get(id).title}`, () => { for (const [s, d] of old) setSlot(s, d?.text || '', d?.taskId || null); render(); });
+}
+function addTask(cat, title) {
+  const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+  const order = Math.max(0, ...all().map(t => t.order)) + 1;
+  put('t-' + id, { kind: 'task', id, title, cat, zone: null, notes: '', order, wallOrder: null, slot: null, x: null, y: null, createdAt: now, updatedAt: now });
+  render(); return id;
+}
+function freeSlot(zone, id) {
+  const used = new Set(all().filter(t => t.zone === zone && t.id !== id && t.slot != null).map(t => t.slot));
+  let s = 0; while (used.has(s)) s++; return s;
+}
+function place(id, zone, x = null, y = null) {
+  const t = get(id), moved = t.zone !== zone;
+  if (!moved && x == null) return;
+  patch(id, { zone, x, y, slot: x == null ? freeSlot(zone, id) : null,
+    wallOrder: moved ? Math.min(0, ...all().filter(o => o.zone).map(o => o.wallOrder)) - 1 : t.wallOrder });
+}
+const unplace = id => patch(id, { zone: null, x: null, y: null, slot: null, wallOrder: null });
+function reorder(id, to) {               // siirtää tehtävän oman ryhmänsä (alue tai seinätön) sisällä
+  const t = get(id), g = groupOf(t), f = t.zone ? 'wallOrder' : 'order', vals = g.map(o => o[f]);
+  for (let i = 1; i < vals.length; i++) if (vals[i] <= vals[i - 1]) vals[i] = vals[i - 1] + .001;
+  const from = g.findIndex(o => o.id === id);
+  g.splice(Math.max(0, Math.min(to, g.length - 1)), 0, g.splice(from, 1)[0]);
+  g.forEach((o, i) => { if (o[f] !== vals[i]) put('t-' + o.id, { ...o, [f]: vals[i], updatedAt: Date.now() }); });
+  render();
+}
+let toastT;
+function toast(text, undo) {
+  const t = $('toast'); ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t);
+  t.firstChild.textContent = text; t.hidden = false;
+  t.lastChild.hidden = !undo;
+  t.lastChild.onclick = () => { t.hidden = true; undo(); };
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 7000);
+}
+const restore = old => () => { put('t-' + old.id, { ...old, updatedAt: Date.now() }); render(); };
+function setZone(id, zone) {
+  const old = get(id); if (old.zone === zone) return;
+  zone ? place(id, zone) : unplace(id);
+  toast(zone ? `Tehtävä on nyt alueella ${ZNAME[zone]}` : 'Lappu otettu pois seinältä. Tehtävä jäi To-do-listalle.', restore(old));
+}
+function removeTask(id) { const old = get(id); put('t-' + id, null); render(); toast(`Poistettu: ${old.title}`, restore(old)); }
+
+/* ---------- Apurit ---------- */
+const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; };
+const soft = s => s.replace(/[\p{L}]{8,}/gu, w => w.replace(/(?<=\p{L}{3})(?=[bcdfghjklmnpqrstvwxz][aeiouyåäö]\p{L})/giu, '\u00AD'));   // suomen tavurajat pitkiin sanoihin
+function fit(p, text, box, max, min) {
+  const cs = getComputedStyle(box), h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  let s; const over = () => p.scrollHeight > h + 1 || p.scrollWidth > p.clientWidth + 1;
+  const run = (t, from, to) => { p.textContent = t; p.style.fontSize = (s = from) + 'px'; while (s > to && over()) p.style.fontSize = --s + 'px'; return !over(); };
+  p.style.webkitLineClamp = 'none'; p.style.overflowWrap = 'normal'; p.style.maxHeight = 'none';
+  if (!run(text, max, Math.max(min, Math.round(max * .74)))) run(soft(text), max, min);
+  p.style.overflowWrap = 'anywhere'; p.style.maxHeight = '100%';
+  if (p.scrollHeight > h + 1) p.style.webkitLineClamp = Math.max(1, Math.floor(h / (s * 1.12)));
+}
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const rot = id => (hash(id) % 90) / 10 - 4.5;
+function zoneButtons(box, fn) {
+  box.append(...ZONES.map(([z, n]) => { const b = el('button', { type: 'button', textContent: n, onclick: () => fn(z) }); b.dataset.zone = z; return b; }));
+}
+const press = (box, zone) => { for (const b of box.children) b.setAttribute('aria-pressed', b.dataset.zone === zone); };
+const setVal = (t, v) => { if (document.activeElement !== t && t.value !== v) t.value = v; };
+
+/* ---------- Taulu: laput ---------- */
+const cork = $('cork'), notes = new Map();
+let drag = null;
+function layout() {
+  const Z = cork.clientWidth / 2, h2 = cork.querySelector('h2'), top = h2.offsetTop + h2.offsetHeight + 2;
+  const A = { x: Z * .075, y: Math.max(Z * .19, top + 5), w: Z * .85 }; A.h = Z * .94 - A.y;
+  const w = Math.round(Math.max(66, Math.min(136, Z * .282)));
+  const cols = Math.max(2, Math.floor((A.w + 4) / (w + 2)));
+  const seen = new Set();
+  ZONES.forEach(([z], zi) => {
+    const list = all().filter(t => t.zone === z), ox = (zi % 2) * Z, oy = (zi > 1) * Z;
+    const rows = Math.max(2, Math.ceil((Math.max(-1, ...list.map(t => t.slot ?? -1)) + 1) / cols));
+    const sx = (A.w - w) / (cols - 1), sy = Math.min(w * 1.1, (A.h - w) / (rows - 1));
+    for (const t of list) {
+      seen.add(t.id);
+      let b = notes.get(t.id);
+      if (!b) { b = makeNote(t.id); notes.set(t.id, b); cork.append(b); }
+      if (drag?.el === b) continue;
+      const h = hash(t.id); let x, y;
+      if (t.x != null) { x = t.x * Z - w / 2; y = t.y * Z - w / 2; }
+      else { const s = t.slot || 0; x = A.x + (s % cols) * sx + h % 5 - 2; y = A.y + Math.floor(s / cols) * sy + (h >> 4) % 7 - 3; }
+      x = Math.max(Z * .05, Math.min(Z * .95 - w, x)); y = Math.max(top, Math.min(Z * .95 - w, y));
+      Object.assign(b.style, { left: ox + x + 'px', top: oy + y + 'px', width: w + 'px', height: w + 'px', zIndex: 4 + (t.slot ?? 20) });
+      b.dataset.zone = z; b.dataset.cat = t.cat;
+      const sig = t.title + '|' + w;
+      if (b.sig !== sig) { b.sig = sig; b.setAttribute('aria-label', `${t.title}. Avaa muistilappu.`); fit(b.p, t.title, b.paper, Math.round(w / 5.4), 13); }
+    }
+  });
+  for (const [id, b] of notes) if (!seen.has(id)) { b.remove(); notes.delete(id); }
+  $('empty').hidden = seen.size > 0;
+}
+function makeNote(id) {
+  const p = el('p'), paper = el('span', { className: 'paper' }, p), b = el('button', { type: 'button', className: 'note' }, paper, el('i', { className: 'pin' }));
+  b.p = p; b.paper = paper; b.style.setProperty('--rot', rot(id) + 'deg');
+  let press = null, moved = false, hold;
+  const begin = () => { drag = { el: b }; moved = true; last = null; b.classList.add('drag'); requestAnimationFrame(edgeScroll); };
+  const zoneAt = (cx, cy) => { const r = cork.getBoundingClientRect(), x = (cx - r.left) / r.width * 2, y = (cy - r.top) / r.height * 2; return x < 0 || y < 0 || x > 2 || y > 2 ? null : { z: ZONES[(x >= 1) + 2 * (y >= 1)][0], x: x % 1, y: y % 1 }; };
+  const centre = e => [e.clientX - press.dx, e.clientY - press.dy];
+  const slotAt = (x, y) => SLOTS.find(k => { const r = $('f-' + k).parentNode.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y < r.bottom; });
+  const mark = (z, k) => {
+    document.querySelectorAll('.zone').forEach(n => n.classList.toggle('over', n.dataset.zone === z));
+    for (const s of SLOTS) $('f-' + s).parentNode.classList.toggle('over', s === k);
+    b.classList.toggle('mini', !!k);
+  };
+  const follow = e => {
+    const r = cork.getBoundingClientRect(), [cx, cy] = centre(e), k = slotAt(e.clientX, e.clientY);
+    b.style.left = cx - r.left - b.offsetWidth / 2 + 'px'; b.style.top = cy - r.top - b.offsetHeight / 2 + 'px';
+    mark(k ? null : zoneAt(cx, cy)?.z, k);
+  };
+  let last = null;
+  const edgeScroll = () => {               // sivu vierii, kun lappu viedään ikkunan ylä- tai alareunaan
+    if (drag?.el !== b) return;
+    const d = last && (last.clientY < 70 ? last.clientY - 70 : last.clientY > innerHeight - 70 ? last.clientY - innerHeight + 70 : 0);
+    if (d) { scrollBy(0, Math.max(-16, Math.min(16, d / 4))); follow(last); }
+    requestAnimationFrame(edgeScroll);
+  };
+  b.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    moved = false; const r = b.getBoundingClientRect();
+    press = { x: e.clientX, y: e.clientY, dx: e.clientX - r.left - r.width / 2, dy: e.clientY - r.top - r.height / 2, touch: e.pointerType === 'touch' };
+    if (press.touch) hold = setTimeout(() => { begin(); b.setPointerCapture(e.pointerId); }, 280);
+    else b.setPointerCapture(e.pointerId);
+  });
+  b.addEventListener('pointermove', e => {
+    if (!press) return;
+    const far = Math.hypot(e.clientX - press.x, e.clientY - press.y) > 6;
+    if (!drag && far) { if (press.touch) { clearTimeout(hold); return; } begin(); }
+    if (drag?.el !== b) return;
+    last = { clientX: e.clientX, clientY: e.clientY }; follow(last);
+  });
+  const end = (e, ok) => {
+    clearTimeout(hold); if (!press) return;
+    const was = drag?.el === b, k = was && ok && slotAt(e.clientX, e.clientY), at = was && ok && !k && zoneAt(...centre(e));
+    press = null; if (!was) return;
+    drag = null; b.classList.remove('drag'); mark(null);
+    const t = get(id);
+    if (k && t) { noteToSlot(id, k); layout(); }
+    else if (at && t) { const old = t, m = t.zone !== at.z; place(id, at.z, +at.x.toFixed(4), +at.y.toFixed(4)); if (m) toast(`Tehtävä on nyt alueella ${ZNAME[at.z]}`, restore(old)); }
+    else render();
+  };
+  b.addEventListener('pointerup', e => end(e, true));
+  b.addEventListener('pointercancel', e => end(e, false));
+  b.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
+  b.addEventListener('contextmenu', e => { if (press?.touch) e.preventDefault(); });
+  b.addEventListener('click', () => { if (moved) { moved = false; return; } openBig(id, b); });
+  return b;
+}
+const boardSize = new ResizeObserver(() => { cork.querySelectorAll('.note').forEach(n => n.style.transition = 'none'); layout(); requestAnimationFrame(() => cork.querySelectorAll('.note').forEach(n => n.style.transition = '')); });
+
+/* ---------- Vihko: neljä kolumnia ---------- */
+const MAXROWS = 14;
+let quiet = null, hoverT = null, mouse = [0, 0];
+addEventListener('pointermove', e => mouse = [e.clientX, e.clientY], { passive: true });
+addEventListener('scroll', () => { clearTimeout(hoverT); hoverT = null; }, { passive: true, capture: true });
+const colEls = CATS.map(([c, name]) => {
+  const ul = el('ul'), btn = el('button', { type: 'button', textContent: name }), col = el('section', { className: 'col' }, el('h3', {}, btn), ul);
+  btn.setAttribute('aria-label', `${name}: avaa lista`); col.dataset.cat = c; col.ul = ul;
+  col.addEventListener('click', () => openPage(c, col));
+  col.addEventListener('pointermove', e => {           // avautuu, kun hiiri pysähtyy kolumnin päälle
+    if (e.pointerType !== 'mouse' || hoverT || quiet === c || drag || !(e.movementX || e.movementY) || e.buttons) return;
+    hoverT = setTimeout(() => { hoverT = null; openPage(c, col); }, 260);
+  });
+  col.addEventListener('pointerleave', () => { clearTimeout(hoverT); hoverT = null; if (quiet === c) quiet = null; });
+  $('spread').append(col); return col;
+});
+function renderCols() {
+  for (const col of colEls) {
+    const list = inCat(col.dataset.cat);
+    const items = list.slice(0, MAXROWS).map(t => {
+      const li = el('li'); if (t.zone) { const d = el('i', { className: 'dot', title: ZNAME[t.zone] }); d.dataset.zone = t.zone; li.append(d, el('span', { className: 'sr', textContent: ZNAME[t.zone] + ': ' })); }
+      li.append(soft(t.title)); return li;
+    });
+    if (list.length > MAXROWS) items.push(el('li', { className: 'hint', textContent: `+ ${list.length - MAXROWS} muuta` }));
+    if (!list.length) items.push(el('li', { className: 'hint', textContent: 'Lisää tehtävä' }));
+    col.ul.replaceChildren(...items);
+  }
+}
+
+/* ---------- Vihko: koko sivun kolumni ---------- */
+const page = $('page'), rowEls = new Map();
+let openCat = null, fromCol = null, closing = false;
+const clip = col => { const r = col.getBoundingClientRect(); return `inset(${Math.max(0, r.top)}px ${Math.max(0, innerWidth - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 4px)`; };
+function openPage(c, col) {
+  if (page.open || closing) return;
+  clearTimeout(hoverT); hoverT = null;
+  openCat = c; fromCol = col; page.dataset.cat = c;
+  $('pageTitle').textContent = CNAME[c]; $('addInput').value = '';
+  page.showModal(); renderPage(); page.scrollTop = 0;
+  if (matchMedia('(hover:hover)').matches) $('addInput').focus({ preventScroll: true });
+  page.animate([{ clipPath: clip(col) }, { clipPath: 'inset(0 0 0 0 round 0px)' }], { duration: ms(300), easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+async function closePage() {
+  if (!page.open || closing) return;
+  closing = true; document.activeElement?.blur?.();
+  const a = page.animate([{ clipPath: 'inset(0 0 0 0 round 0px)' }, { clipPath: clip(fromCol) }], { duration: ms(220), easing: 'ease-in', fill: 'forwards' });
+  await played(a, 220);
+  page.close(); a.cancel(); closing = false;
+}
+page.addEventListener('cancel', e => { e.preventDefault(); closePage(); });
+page.addEventListener('close', () => {
+  openCat = null; rowEls.clear(); $('rows').replaceChildren(); document.body.append($('toast'));
+  quiet = document.elementFromPoint(...mouse)?.closest('.col')?.dataset.cat || null;
+});
+$('pageClose').append(icon('x'), 'Sulje'); $('pageClose').onclick = closePage;
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('addInput').value.trim(); if (!v) return;
+  $('addInput').value = ''; const id = addTask(openCat, v), r = rowEls.get(id);
+  r.classList.add('new'); r.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+});
+
+function makeRow(id) {
+  const ta = el('textarea', { rows: 1, maxLength: 200 }); ta.id = 'title-' + id; ta.setAttribute('aria-label', 'Tehtävän nimi');
+  ta.oninput = () => { ta.value.includes('\n') && (ta.value = ta.value.replace(/\n/g, ' ')); grow(ta); const v = ta.value.trim(); if (v && get(id)) patch(id, { title: v }); };
+  ta.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } };
+  ta.onblur = () => { const t = get(id); if (t) { ta.value = t.title; grow(ta); } };
+  const pos = () => groupOf(get(id)).findIndex(t => t.id === id);
+  const z = el('button', { type: 'button', className: 'zbtn', onclick: () => openPick(id) });
+  const up = icBtn('up', 'Siirrä ylöspäin', () => reorder(id, pos() - 1)), down = icBtn('down', 'Siirrä alaspäin', () => reorder(id, pos() + 1));
+  const nb = icBtn('note', 'Avaa muistilappu', () => openBig(id, null)), del = icBtn('trash', 'Poista tehtävä kokonaan', () => removeTask(id));
+  const grip = icBtn('grip', 'Vedä uuteen järjestykseen tai seinälle', null, 'grip'); grip.tabIndex = -1;
+  const row = el('li', { className: 'row' }, grip, ta, el('div', { className: 'acts' }, z, up, down, nb, del));
+  Object.assign(row, { ta, z, up, down, nb }); dragRow(id, row, grip); return row;
+}
+function renderPage() {
+  if (!openCat || !page.open) return;
+  const list = inCat(openCat), box = $('rows'), before = new Map([...rowEls].map(([i, r]) => [i, r.getBoundingClientRect().top]));
+  for (const [id, r] of rowEls) if (!list.some(t => t.id === id)) { r.remove(); rowEls.delete(id); }
+  box.querySelector('.none')?.remove();
+  if (!list.length) box.append(el('li', { className: 'none', textContent: 'Lista on tyhjä. Kirjoita ensimmäinen tehtävä alla olevaan kenttään.' }));
+  list.forEach((t, i) => {
+    let r = rowEls.get(t.id); const fresh = !r;
+    if (fresh) rowEls.set(t.id, r = makeRow(t.id));
+    if (box.children[i] !== r) box.insertBefore(r, box.children[i] || null);
+    if (document.activeElement !== r.ta && r.ta.value !== t.title) r.ta.value = t.title;
+    if (fresh) grow(r.ta);
+    r.z.dataset.zone = t.zone || ''; r.z.textContent = t.zone ? ZNAME[t.zone] : 'Seinälle';
+    r.z.setAttribute('aria-label', t.zone ? `Seinällä alueella ${ZNAME[t.zone]}. Vaihda aluetta.` : 'Siirrä Tehtäväseinälle');
+    r.up.disabled = list[i - 1]?.zone !== t.zone || !i; r.down.disabled = i === list.length - 1 || list[i + 1].zone !== t.zone;
+    r.nb.classList.toggle('has', !!t.notes.trim());
+    r.nb.title = t.notes.trim() ? 'Avaa muistilappu (sisältää muistiinpanoja)' : 'Avaa muistilappu';
+  });
+  for (const [id, r] of rowEls) {
+    const d = before.has(id) ? before.get(id) - r.getBoundingClientRect().top : 0;
+    if (Math.abs(d) > 2 && !calm) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
+  }
+}
+$('drop').append(...ZONES.map(([z, n]) => { const d = el('div', { textContent: n }); d.dataset.zone = z; return d; }));
+function dragRow(id, row, grip) {
+  let ghost = null, start = null, target = null;
+  const clear = () => { for (const r of rowEls.values()) r.classList.remove('before', 'after'); for (const d of $('drop').children) d.classList.remove('over'); };
+  grip.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); start = [e.clientX, e.clientY]; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointermove', e => {
+    if (!start) return;
+    if (!ghost) {
+      if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 5) return;
+      ghost = el('div', { className: 'ghost paper', textContent: get(id).title }); page.append(ghost); row.classList.add('lift'); $('drop').hidden = false;
+    }
+    ghost.style.left = e.clientX - 60 + 'px'; ghost.style.top = e.clientY - 20 + 'px';
+    clear(); target = null;
+    if (e.clientY < 90) page.scrollTop -= 12; else if (e.clientY > innerHeight - 90) page.scrollTop += 12;
+    const hit = [...$('drop').children].find(d => { const r = d.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; });
+    if (hit) { hit.classList.add('over'); target = { zone: hit.dataset.zone }; return; }
+    const g = groupOf(get(id)).filter(t => t.id !== id); if (!g.length) return;
+    let i = g.findIndex(t => { const r = rowEls.get(t.id).getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+    if (i < 0) i = g.length;
+    target = { index: i }; rowEls.get(g[Math.min(i, g.length - 1)].id).classList.add(i < g.length ? 'before' : 'after');
+  });
+  const end = ok => {
+    start = null; if (!ghost) return;
+    ghost.remove(); ghost = null; row.classList.remove('lift'); $('drop').hidden = true; clear();
+    if (!ok || !target || !get(id)) return;
+    target.zone ? setZone(id, target.zone) : reorder(id, target.index);
+  };
+  grip.addEventListener('pointerup', () => end(true)); grip.addEventListener('pointercancel', () => end(false));
+}
+
+/* ---------- Alueen valinta ---------- */
+const pick = $('pick'), pickZones = pick.querySelector('.zones'); let pickId = null;
+zoneButtons(pickZones, z => { pick.close(); setZone(pickId, z); });
+function openPick(id) { const t = get(id); pickId = id; $('pickTitle').textContent = t.title; press(pickZones, t.zone); $('pickOff').hidden = !t.zone; pick.showModal(); }
+$('pickOff').onclick = () => { pick.close(); setZone(pickId, null); };
+$('pickClose').onclick = () => pick.close();
+pick.addEventListener('click', e => { if (e.target === pick) { const r = pick.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pick.close(); } });
+
+/* ---------- Seinän valinta ---------- */
+const WALLS = [['rappaus', 'Lastalla vedetty rappaus'], ['kalkki', 'Kalkkimaali'], ['tiili', 'Maalattu tiili'], ['paneeli', 'Maalattu puupaneeli'], ['rima', 'Rimaseinä'], ['kalanruoto', 'Kalanruotopuu'], ['kaisla', 'Kaislatapetti']];
+const MURALS = [['oksat', 'Riippuvat oksat'], ['metsa', 'Usvainen metsä'], ['lumpeet', 'Lumpeet ja koikarpit'], ['niitty', 'Kesäniitty'], ['jarvi', 'Järvimaisema']];   // näillä on oma pystykuva puhelimelle (-p)
+const walls = $('walls'), WKEY = KEY + '.wall';
+let wallNow = null;
+$('wallBtn').append(icon('wall'), el('span', { textContent: 'Seinä' })); $('wallBtn').title = 'Valitse seinä'; $('wallBtn').setAttribute('aria-label', 'Valitse seinä');
+const wallCard = ([id, name]) => {
+  const b = el('button', { type: 'button', onclick: () => { put('wall', { kind: 'wall', wall: id, updatedAt: Date.now() }); renderWall(); } }, el('i'), name);
+  b.dataset.wall = id; return b;
+};
+$('wallList').append(el('h3', { textContent: 'Pinnat' }), ...WALLS.map(wallCard), el('h3', { textContent: 'Kuviotapetit' }), ...MURALS.map(wallCard));
+const wallBtns = [...$('wallList').querySelectorAll('button')];
+function paintWall(id) {
+  if (![...WALLS, ...MURALS].some(w => w[0] === id)) id = WALLS[0][0];   // oletus: rappaus
+  if (id === wallNow) return;
+  wallNow = id;
+  const tall = MURALS.some(w => w[0] === id);
+  document.body.classList.toggle('tall', tall);
+  if (tall) document.body.style.setProperty('--wallpic-p', `url(seinat/${id}-p.jpg),url(seinat/${id}-ps.jpg)`);
+  document.body.style.setProperty('--wallpic', `url(seinat/${id}.jpg),url(seinat/${id}-s.jpg)`);
+  for (const b of wallBtns) b.setAttribute('aria-pressed', b.dataset.wall === id);
+}
+function renderWall() { const id = docs.wall?.wall || ''; paintWall(id); writeLS(WKEY, { id }); }
+paintWall(readLS(WKEY).id || '');          // edellinen seinä näkyy heti, jo ennen kuin tiedot on ladattu
+$('wallBtn').onclick = () => {
+  for (const b of wallBtns) b.firstChild.style.setProperty('--pic', `url(seinat/${b.dataset.wall}-s.jpg)`);   // pikkukuvat ladataan vasta tarvittaessa
+  walls.showModal(); $('wallList').querySelector('[aria-pressed=true]')?.focus();
+};
+$('wallsClose').onclick = () => walls.close();
+walls.addEventListener('click', e => { if (e.target === walls) { const r = walls.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) walls.close(); } });
+
+/* ---------- Suuri muistilappu ---------- */
+/* ---------- Taulun ohje: avautuu itsestään ensimmäisellä kerralla, myöhemmin info-painikkeesta ---------- */
+const guide = $('guide');
+function openGuide(first) { $('guideNote').hidden = !first; guide.showModal(); guide.scrollTop = 0; if (first) $('guideTitle').focus(); }
+$('infoBtn').onclick = () => openGuide(false);
+const guideSeen = () => { if (!docs.ohje) put('ohje', { kind: 'ohje', updatedAt: Date.now() }); };
+const closeGuide = () => { guideSeen(); guide.close(); };   // tallennus heti: selain voi lykätä close-tapahtumaa
+$('guideClose').onclick = closeGuide;
+guide.addEventListener('close', guideSeen);   // Esc ja puhelimen paluuele
+guide.addEventListener('click', e => { if (e.target === guide) { const r = guide.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeGuide(); } });
+
+const big = $('big'), fly = $('fly'), turn = $('turn'), bigZones = big.querySelector('.zones');
+let bigId = null, flipped = false, fromWall = false, bigBusy = false, bigTitle = '';
+zoneButtons(bigZones, z => setZone(bigId, z));
+$('catSel').append(...CATS.map(([value, textContent]) => el('option', { value, textContent })));
+$('editBtn').append(icon('pen'), 'Muokkaa'); $('bigClose').append(icon('x'), 'Sulje');
+
+function homeFrame(b) {                 // sijainti, josta lappu nousee ja johon se palaa
+  const f = fly.getBoundingClientRect(), r = b.getBoundingClientRect();
+  return `translate(${r.left + r.width / 2 - f.left - f.width / 2}px,${r.top + r.height / 2 - f.top - f.height / 2}px) rotate(${rot(bigId)}deg) scale(${b.offsetWidth / fly.offsetWidth})`;
+}
+function face(back) {
+  flipped = back; turn.style.transform = back ? 'rotateY(180deg)' : 'none';
+  $('front').inert = back; $('back').inert = !back;
+  $('flipBtn').replaceChildren(icon('flip'), back ? 'Etupuoli' : 'Muistiinpanot');
+}
+function openBig(id, wallNote) {
+  if (big.open || bigBusy) return;
+  bigId = id; fromWall = !!wallNote; big.classList.remove('bye'); editTitle(false); face(false);
+  $('notes').value = get(id).notes; big.showModal(); renderBig(true); $('notes').scrollTop = 0; big.scrollTop = 0; $('flipBtn').focus({ preventScroll: true });
+  if (wallNote) { const from = homeFrame(wallNote); wallNote.classList.add('away'); fly.animate([{ transform: from }, { transform: 'none' }], { duration: ms(420), easing: 'cubic-bezier(.2,.9,.25,1.06)' }); }
+  else fly.animate([{ transform: 'translateY(40px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: ms(260), easing: 'ease-out' });
+}
+async function flip() {
+  if (bigBusy) return; bigBusy = true; editTitle(false);
+  const to = !flipped, a = to ? 0 : 180, b = to ? 180 : 360;
+  document.activeElement?.blur?.();
+  const run = turn.animate([{ transform: `translateZ(0) rotateY(${a}deg)` }, { transform: `translateZ(120px) rotateY(${(a + b) / 2}deg) rotateZ(-3deg)` }, { transform: `translateZ(0) rotateY(${b}deg)` }], { duration: ms(620), easing: 'cubic-bezier(.45,.05,.35,1)' });
+  await played(run, 620); run.cancel();
+  face(to); bigBusy = false;
+  if (to && matchMedia('(hover:hover)').matches) { const n = $('notes'); n.focus({ preventScroll: true }); n.setSelectionRange(n.value.length, n.value.length); } else $('flipBtn').focus({ preventScroll: true });
+}
+async function closeBig() {
+  if (!big.open || bigBusy) return; bigBusy = true; editTitle(false);
+  const home = fromWall && notes.get(bigId);
+  big.classList.add('bye');
+  if (flipped) { const a = turn.animate([{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(360deg)' }], { duration: ms(260), easing: 'ease-in' }); await played(a, 260); a.cancel(); face(false); }
+  await played(fly.animate(home ? [{ transform: 'none' }, { transform: homeFrame(home) }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px) scale(.6)' }], { duration: ms(300), easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' }), 300);
+  big.close(); bigBusy = false;
+}
+big.addEventListener('close', () => {
+  fly.getAnimations().forEach(a => a.cancel());
+  const b = notes.get(bigId); for (const n of notes.values()) n.classList.remove('away');
+  if (fromWall) b?.focus({ preventScroll: true });
+  if ($('toast').parentNode === big) (page.open ? page : document.body).append($('toast'));
+  bigId = null;
+});
+big.addEventListener('cancel', e => { e.preventDefault(); closeBig(); });
+big.addEventListener('click', e => { if (e.target === big || e.target.classList.contains('stage')) closeBig(); });
+turn.addEventListener('click', e => { if (!e.target.closest('textarea,label')) flip(); });
+$('flipBtn').onclick = flip; $('bigClose').onclick = closeBig;
+$('offBtn').onclick = () => { const id = bigId; closeBig().then(() => setZone(id, null)); };
+$('catSel').onchange = e => { const o = Math.max(0, ...all().map(t => t.order)) + 1; patch(bigId, { cat: e.target.value, order: o }); };
+$('notes').oninput = e => patch(bigId, { notes: e.target.value });
+function editTitle(on) {
+  const t = $('bigEdit'); t.hidden = !on; $('bigText').hidden = on;
+  if (on) { t.value = get(bigId).title; t.focus(); t.select(); } else if (big.open) renderBig(true);
+}
+$('editBtn').onclick = async () => { if (flipped) await flip(); $('bigEdit').hidden ? editTitle(true) : editTitle(false); };
+$('bigEdit').oninput = e => { const v = e.target.value.replace(/\n/g, ' ').trim(); if (v) patch(bigId, { title: v }); };
+$('bigEdit').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); editTitle(false); $('editBtn').focus(); } };
+function renderBig(force) {
+  if (!big.open || !bigId) return;
+  const t = get(bigId); if (!t) { big.close(); return; }
+  fly.dataset.cat = t.cat; $('front').dataset.zone = t.zone || ''; $('front').querySelector('.pin').hidden = !t.zone;
+  if ((force || bigTitle !== t.title) && !$('bigText').hidden) { bigTitle = t.title; fit($('bigText'), t.title, $('front'), 54, 20); }
+  $('backTitle').textContent = 'Muistiinpanot: ' + t.title;
+  setVal($('notes'), t.notes); $('catSel').value = t.cat; press(bigZones, t.zone); $('offBtn').hidden = !t.zone;
+}
+
+/* ---------- Päivän tärkeimmät ---------- */
+for (const k of SLOTS) {
+  const t = $('f-' + k);
+  t.oninput = () => { if (t.value.includes('\n')) t.value = t.value.replace(/\n/g, ' '); grow(t); setSlot(k, t.value); renderDay(); };
+  t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } };
+}
+function renderDay() {
+  const day = new Date().toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  if ($('day').textContent !== day) $('day').textContent = day;
+  for (const k of SLOTS) {
+    const t = $('f-' + k), d = docs['focus-' + k], task = d?.taskId && get(d.taskId);
+    if (task?.zone) t.parentNode.dataset.cat = task.cat; else delete t.parentNode.dataset.cat;   // seinällä oleva lappu antaa kohdalle värinsä, muuten beige
+    setVal(t, d?.text || ''); grow(t);
+  }
+}
+const daySize = new ResizeObserver(() => { for (const k of SLOTS) grow($('f-' + k)); for (const r of rowEls.values()) grow(r.ta); if (big.open) renderBig(true); });
+addEventListener('focus', renderDay);
+
+function render() { renderWall(); renderDay(); layout(); renderCols(); renderPage(); renderBig(); }
+start();
+
+/* ---------- Puhelinversio: toimii ilman nettiä ja pyytää selainta säilyttämään tiedot ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+navigator.storage?.persist?.();
+boardSize.observe(cork); daySize.observe($('main').firstElementChild);
+document.fonts?.ready.then(() => { for (const b of notes.values()) b.sig = ''; render(); });
+}
+</script>
+</body>
+</html>
