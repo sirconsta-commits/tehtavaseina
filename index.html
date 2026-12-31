@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tehtäväseinä</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tCgbrLadnKJABCzj4Bg4CyKwcMPbsYM9x88JFU/ngbw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j7bC+KOcoLpkcXioALvatauOXNOqmDDjPzBPScSHZCU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
@@ -116,6 +116,9 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 @media(hover:hover){.note:hover{scale:1.06;z-index:80!important}}
 
 /* Vihko */
+/* Koristeellinen tapetti: pehmeä tumma varjo valkoisten otsikoiden taakse */
+.koriste h1,.koriste .book>h2{position:relative;isolation:isolate;width:fit-content}
+.koriste h1::before,.koriste .book>h2::before{content:"";position:absolute;z-index:-1;inset:-.18em -.5em;border-radius:1em;background:#0d2f36d9;filter:blur(14px)}
 .book h2{margin:0 0 12px;color:#fff;font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:800}
 .spread{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:5px;background:var(--paper);
   box-shadow:0 1px 0 #d9d9d2,0 4px 0 -1px #f3f3ed,0 5px 0 -1px #c9c9c1,0 8px 0 -2px #eeeee8,0 9px 0 -2px #bdbdb5,0 30px 40px -18px #000c}
@@ -814,7 +817,7 @@ pick.addEventListener('click', e => { if (e.target === pick) { const r = pick.ge
 
 /* ---------- Seinän valinta ---------- */
 const WALLS = [['rappaus', 'Lastalla vedetty rappaus'], ['kalkki', 'Kalkkimaali'], ['paneeli', 'Maalattu puupaneeli'], ['rima', 'Rimaseinä'], ['kalanruoto', 'Kalanruotopuu'], ['kaisla', 'Kaislatapetti']];
-const MURALS = [['oksat', 'Riippuvat oksat'], ['metsa', 'Usvainen metsä'], ['lumpeet', 'Lumpeet ja koikarpit'], ['niitty', 'Kesäniitty'], ['jarvi', 'Järvimaisema']];   // näillä on oma pystykuva puhelimelle (-p)
+const MURALS = [['oksat', 'Riippuvat oksat'], ['metsa', 'Usvainen metsä'], ['lumpeet', 'Lumpeet ja koikarpit'], ['niitty', 'Kesäniitty'], ['jarvi', 'Järvimaisema'], ['medaljonki', 'Kultaiset medaljongit']];   // näillä on oma pystykuva puhelimelle (-p)
 const walls = $('walls'), WKEY = KEY + '.wall';
 let wallNow = null;
 $('wallBtn').append(icon('wall'), el('span', { textContent: 'Seinä' })); $('wallBtn').title = 'Valitse seinä'; $('wallBtn').setAttribute('aria-label', 'Valitse seinä');
@@ -829,7 +832,7 @@ function paintWall(id) {
   if (id === wallNow) return;
   wallNow = id;
   const tall = MURALS.some(w => w[0] === id);
-  document.body.classList.toggle('tall', tall);
+  document.body.classList.toggle('tall', tall); document.body.classList.toggle('koriste', id === 'medaljonki');
   if (tall) document.body.style.setProperty('--wallpic-p', `url(seinat/${id}-p.jpg),url(seinat/${id}-ps.jpg)`);
   document.body.style.setProperty('--wallpic', `url(seinat/${id}.jpg),url(seinat/${id}-s.jpg)`);
   for (const b of wallBtns) b.setAttribute('aria-pressed', b.dataset.wall === id);
