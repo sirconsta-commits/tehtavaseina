@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tehtäväseinä</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j7bC+KOcoLpkcXioALvatauOXNOqmDDjPzBPScSHZCU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ua4QmL1EM0wIwF493Z02L7MmqaDc/dyonapRWi/89lU='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
@@ -46,6 +46,7 @@ body.loading main{opacity:.55}
 [data-cat=some]{--p:#ffc4d4;--p2:#fba9c0}
 [data-cat=oppiminen]{--p:#d8ccfa;--p2:#c5b4f3}
 [data-cat=muut]{--p:#62dfe3;--p2:#38cdd4}
+[data-cat=paiva]{--p:#a8dd8a;--p2:#8ccd6a}
 
 /* Yläosa */
 header{position:relative;padding-top:12px;margin-bottom:-8px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 16px;color:#fff}
@@ -54,13 +55,13 @@ h1{margin-left:.12em}   /* hieman kortin reunasta oikealle */
 #status{margin:0;font-size:14px;color:#e4f1f2;justify-self:end}
 #wallBtn{margin-block:-5px;padding-inline:12px;color:var(--ink)}
 @media(max-width:640px){header{grid-template-columns:1fr auto;padding-top:16px;margin-bottom:9px}#status{grid-row:2;grid-column:1/-1;justify-self:start}#status:not(.bad){position:absolute;top:calc(100% + 3px)}#wallBtn{width:44px;padding:0}#wallBtn span{display:none}}
-h1,#status:not(.bad),.book>h2{text-shadow:0 1px 3px #0b2226b0}
+h1,#status:not(.bad),.bookTop>h2{text-shadow:0 1px 3px #0b2226b0}
 body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy vain ladattaessa ja ongelmissa; ruudunlukija kuulee tilan aina */
 #status.bad{background:#fff;color:#a40f0f;font-weight:600;border-radius:6px;padding:4px 10px}
 .today{background:var(--paper);border-radius:4px;box-shadow:0 1px 2px #0005,0 14px 26px -12px #0009;padding:16px clamp(14px,3vw,26px) 0;overflow:hidden}
 .today h2{margin:0 0 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .4em;font-size:clamp(21px,3.2vw,27px);line-height:1.15;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
 .today h2 span{color:#c2155c;white-space:nowrap}
-.slot{display:grid;grid-template-columns:clamp(124px,24vw,184px) minmax(0,1fr);gap:14px;align-items:center;background:var(--p,#f3e8d4);margin-inline:calc(-1*clamp(14px,3vw,26px));padding:4px clamp(14px,3vw,26px);border-top:2px solid var(--paper);min-height:60px;transition:background-color .25s}
+.slot{display:grid;grid-template-columns:clamp(124px,24vw,184px) minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--p,#f3e8d4);margin-inline:calc(-1*clamp(14px,3vw,26px));padding:4px clamp(14px,3vw,26px);border-top:2px solid var(--paper);min-height:60px;transition:background-color .25s}
 .slot label b{display:block;font-size:19px;font-weight:800;line-height:1.15}
 .slot label span{display:block;font-size:13px;line-height:1.25;color:#444d50}
 .slot textarea{width:100%;border:0;background:none;border-radius:4px;padding:8px;font:22px/1.25 var(--hand);overflow:hidden;display:block}
@@ -69,16 +70,25 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 .slot.mit{min-height:80px}
 .slot.mit label b{font-size:28px}
 .slot.mit textarea{font-size:28px}
+.slot textarea:read-only{cursor:default}
+/* Kuittausruutu: vihreä merkki piirtyy, tehtävä liukuu oikealle ja kohta vapautuu */
+.done{position:relative;z-index:1;width:32px;height:32px;padding:0;display:grid;place-items:center;border:2px solid #7d745f;border-radius:7px;background:#fffdf8;color:#15913a}
+.done::after{content:"";position:absolute;inset:-8px}
+.done svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
+.done.on{border-color:#15913a}
+.done.on svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .28s ease-out}
+.done:disabled{opacity:.5;cursor:default}
 .slot.over{box-shadow:inset 0 0 0 3px #1d6fe0}
 @media(max-width:640px){   /* puhelin: tiivis osio, päivämäärä aina otsikon alla */
   .today{padding-top:11px}
   .today h2{margin-bottom:9px;font-size:19px;row-gap:0}
   .today h2 span{flex-basis:100%}
-  .slot{grid-template-columns:max-content minmax(0,1fr);gap:8px;min-height:44px;padding-block:2px}
+  .slot{grid-template-columns:max-content minmax(0,1fr) auto;gap:6px;padding-right:10px;min-height:44px;padding-block:2px}
   .slot label b{font-size:16px}
   .slot label{width:118px}
   .slot label span{font-size:12px;line-height:1.2;white-space:nowrap}
   .slot textarea{font-size:17px;line-height:1.15;padding:4px 0 4px 4px}
+  .done{width:26px;height:26px;border-radius:6px}.done::after{inset:-9px}.done svg{width:21px;height:21px}
   .slot.mit{min-height:50px}
   .slot.mit label b{font-size:20px}
   .slot.mit textarea{font-size:19px}
@@ -87,7 +97,9 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 /* Korkkitaulu */
 .board{position:relative;aspect-ratio:1;padding:2.28%;border-radius:4px;background:#b98a56 url(kuvat/taulu.webp) 0/100% 100%;box-shadow:0 2px 3px #0006,0 26px 44px -16px #000b}
 .cork{position:relative;width:100%;height:100%;container-type:inline-size;isolation:isolate}
-.cork>img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ropes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ropes img{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.cork>img,.ropes img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .zone{position:absolute;width:50%;height:50%}
 .zone:nth-of-type(2n){left:50%}
 .zone:nth-of-type(n+3){top:50%}
@@ -99,12 +111,23 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 .zone:nth-of-type(3) h2,.map .zone:nth-of-type(3) h3{rotate:1.3deg}
 .zone:nth-of-type(4) h2,.map .zone:nth-of-type(4) h3{rotate:-1.6deg}
 .zone:nth-of-type(2n) h2::before,.map .zone:nth-of-type(2n) h3::before{scale:-1 1}
+/* Otsikon pitäminen pohjassa suurentaa osion koko taulun kokoiseksi */
+.zone h2 button{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;letter-spacing:inherit;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.zone h2 button::after{content:"";position:absolute;inset:-6px -8px}
+.zone h2{transition:scale .2s}
+.zone h2.hold{scale:1.16;transition:scale .45s ease-out}
+.zoomed .zone:not(.on),.zoomed .note.off{opacity:0;visibility:hidden}
+.zoomed .zone.on{left:0;top:0;width:100%;height:100%}
+.zoomed .zone.on h2{font-size:max(28px,6cqw)}
+#zoomOut{position:absolute;z-index:70;right:4.5%;top:4.5%;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;box-shadow:0 2px 5px #0006}
+#zoomOut[hidden]{display:none}
+#zoomOut::after{content:"";position:absolute;inset:-4px}
 .zone.over::before{content:"";position:absolute;inset:4.5%;background:var(--z);opacity:.28;border-radius:4px}
 #empty{position:absolute;left:50%;top:calc(29% + 9px);translate:-50% -50%;rotate:-2deg;width:min(88%,400px);background:#fdeb84;padding:clamp(7px,2.8cqw,20px) 12px clamp(6px,2.4cqw,16px);font:clamp(15px,5.2cqw,22px)/1.2 var(--hand);text-wrap:balance;text-align:center;box-shadow:0 2px 2px #0003,0 12px 16px -8px #0009;margin:0;z-index:3}
 #empty[hidden]{display:none}
 
 /* Post-it */
-.note{position:absolute;padding:0;border:0;background:none;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;rotate:var(--rot);transition:left .3s,top .3s,scale .18s}
+.note{position:absolute;padding:0;border:0;background:none;touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;rotate:var(--rot);transition:left .3s,top .3s,scale .18s,opacity .2s}
 .paper{display:grid;place-items:center;width:100%;height:100%;padding:15% 4% 7%;color:var(--ink);
   background:linear-gradient(178deg,#0000000f,#0000 14%),linear-gradient(150deg,var(--p) 55%,var(--p2));
   border-radius:1px 1px 2px 14px/1px 1px 2px 4px;box-shadow:0 1px 1px #0003,1px 9px 9px -5px #000a}
@@ -118,8 +141,8 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 
 /* Vihko */
 /* Koristeellinen tapetti: pehmeä tumma varjo valkoisten otsikoiden taakse */
-.koriste h1,.koriste .book>h2{position:relative;isolation:isolate;width:fit-content}
-.koriste h1::before,.koriste .book>h2::before{content:"";position:absolute;z-index:-1;inset:-.18em -.5em;border-radius:1em;background:#0d2f36d9;filter:blur(14px)}
+.koriste h1,.koriste .bookTop>h2{position:relative;isolation:isolate;width:fit-content}
+.koriste h1::before,.koriste .bookTop>h2::before{content:"";position:absolute;z-index:-1;inset:-.18em -.5em;border-radius:1em;background:#0d2f36d9;filter:blur(14px)}
 .book h2{margin:0 0 12px;color:#fff;font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:800}
 .spread{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:5px;background:var(--paper);
   box-shadow:0 1px 0 #d9d9d2,0 4px 0 -1px #f3f3ed,0 5px 0 -1px #c9c9c1,0 8px 0 -2px #eeeee8,0 9px 0 -2px #bdbdb5,0 30px 40px -18px #000c}
@@ -131,6 +154,10 @@ body:not(.loading) #status:not(.bad){opacity:0;pointer-events:none}   /* näkyy 
 .col h3 button{border:0;background:none;padding:.2em .4em;line-height:1.15;font-weight:700;max-width:100%}
 .col ul{list-style:none;margin:0;padding:0;font:clamp(15px,2.1vw,18px)/var(--lh) var(--hand)}
 .col li{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;hyphens:auto}
+.col{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.col li[data-id]{touch-action:pan-y;cursor:grab}
+.col li.lift{opacity:.35}
+@media(hover:hover){.col li[data-id]:hover{background:#dcebf3;border-radius:4px}}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:radial-gradient(circle at 35% 30%,var(--z-hi),var(--z) 60%);box-shadow:1px 2px 2px #0005}
 .col .hint{color:var(--soft)}
 @media(max-width:640px){.col li{-webkit-line-clamp:3}}
@@ -154,26 +181,27 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 .bar{position:sticky;top:0;z-index:5;background:#fdfdfa;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 10px;border-bottom:2px solid var(--rule)}
 .bar h2{margin:0;font-size:clamp(28px,5vw,42px);line-height:1.05;font-weight:800;padding:.08em .3em}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid #aab4b7;background:#fff;font-weight:600;line-height:1.2}
+.bar .tail{display:flex;gap:6px;flex:none}
+.bar .tail .btn{width:44px;padding:0;border:0;border-radius:50%;background:none}
 .btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn svg,.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #rows{list-style:none;margin:0;padding:0 0 24px;flex:1;background:repeating-linear-gradient(#0000 0 54px,var(--rule) 54px 55px)}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:4px;border-bottom:1px solid var(--rule);background:#fdfdfa;padding:5px 0;min-height:55px}
-.row textarea{width:100%;border:0;background:none;border-radius:4px;padding:8px 6px;font:22px/1.25 var(--hand);overflow:hidden;display:block}
+.ttl{display:flex;align-items:center}.ttl .dot{flex:none;width:13px;height:13px;margin:0 2px 0 4px}.ttl .dot[hidden]{display:none}
+.row textarea{flex:1;width:100%;border:0;background:none;border-radius:4px;padding:8px 6px;font:22px/1.25 var(--hand);overflow:hidden;display:block}
 .acts{display:flex;align-items:center;gap:2px}
 .ic{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#475156;position:relative}
 .ic:disabled{opacity:.28;cursor:default}
 .ic.has::after{content:"";position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#1d6fe0}
 .grip{cursor:grab;touch-action:none}
 .grip svg{stroke-width:3.4}
-.zbtn{min-width:104px;min-height:38px;margin-right:4px;border-radius:7px;border:1.5px dashed #8b979b;background:#fff;font-size:14px;font-weight:700;padding:4px 8px}
-.zbtn[data-zone]:not([data-zone=""]){border:2px solid var(--z);color:var(--z-ink)}
 .row.lift{opacity:.35}
 .row.before{box-shadow:0 -3px 0 #1d6fe0}
 .row.after{box-shadow:0 3px 0 #1d6fe0}
 .row.new{animation:mark 1.2s}
 @keyframes mark{from{background:#fff3a3}}
 @media(hover:hover){.ic:not(:disabled):hover,.btn:not(.dark):hover{background:#e8eff1}}
-@media(max-width:640px){.row{grid-template-columns:44px minmax(0,1fr);padding-block:6px 4px}.acts{grid-column:1/-1;justify-content:flex-end}.zbtn{margin-right:auto;margin-left:6px}}
+@media(max-width:640px){.row textarea{font-size:20px}.row .ic:not(.grip){width:40px}}
 .none{color:var(--soft);font:21px/1.4 var(--hand);padding:18px 6px}
 .add{position:sticky;bottom:0;background:#fdfdfa;display:flex;gap:10px;padding:12px 0 16px;border-top:2px solid var(--rule)}
 .add input{flex:1;min-height:48px;border:1px solid #8b979b;border-radius:8px;background:#fff;padding:6px 12px;font:21px/1.2 var(--hand)}
@@ -202,7 +230,9 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 #drop{position:fixed;right:20px;top:90px;width:min(44vw,250px);aspect-ratio:1;z-index:20;background:#b98a56 url(kuvat/taulu.webp) 0/100% 100%;border-radius:4px;box-shadow:0 18px 40px #0008;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px;pointer-events:none}
 #drop[hidden]{display:none}
 #drop div{border:3px solid var(--z);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--z-ink);background:#fffdf4d9;border-radius:3px}
+@media(max-width:560px){#drop{padding:8px;gap:5px}#drop div{font-size:11.5px;border-width:2px}}
 #drop div.over{background:var(--z-ink);color:#fff}
+.ghost.line{width:84px;height:84px;font-size:14px;cursor:grabbing}
 .ghost{position:fixed;z-index:30;pointer-events:none;width:120px;height:120px;font:18px/1.15 var(--hand);rotate:-4deg;overflow:hidden;text-align:center;overflow-wrap:anywhere}
 
 /* Vihkon otsikoiden muokkaus */
@@ -222,27 +252,111 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 /* Taulun ohje */
 #infoBtn{position:relative;justify-self:end;align-self:start;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;margin:calc(12px - clamp(24px,4vw,40px)) 0 -40px;padding:0;color:var(--ink);z-index:1}
 #infoBtn::after{content:"";position:absolute;inset:-4px}   /* sormelle riittävä osuma-ala */
-#infoBtn svg{width:32px;height:32px;fill:currentColor;stroke:none}   /* i:n muoto kuten ISO 7001 -infomerkissä */
-#infoBtn .ring{fill:none;stroke:currentColor;stroke-width:2.1}
-#guide{width:min(100% - 24px,520px);height:fit-content;max-height:calc(100dvh - 24px);margin:auto;background:#fff;border-radius:12px;padding:18px clamp(14px,4vw,24px) 20px;box-shadow:0 24px 60px #000a;overflow-y:auto}
-#guide::backdrop{background:#0b222699}
-#guide h2{margin:0 0 14px;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
-#guide h2:focus{outline:0}
+.info svg{width:32px;height:32px;fill:currentColor;stroke:none}   /* i:n muoto kuten ISO 7001 -infomerkissä */
+.info .ring{fill:none;stroke:currentColor;stroke-width:2.1}
+:is(#guide,#bookGuide){width:min(100% - 24px,520px);height:fit-content;max-height:calc(100dvh - 24px);margin:auto;background:#fff;border-radius:12px;padding:18px clamp(14px,4vw,24px) 20px;box-shadow:0 24px 60px #000a;overflow-y:auto}
+:is(#guide,#bookGuide)::backdrop{background:#0b222699}
+:is(#guide,#bookGuide) h2{margin:0 0 14px;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+:is(#guide,#bookGuide) h2:focus{outline:0}
 .map{display:grid;grid-template-columns:minmax(0,1fr) 38px;gap:8px;margin:0}
 .axis{display:grid;gap:3px;font-weight:800;font-size:16px;line-height:1.2;color:#0f4a52}
 .axis svg{display:block;width:100%;height:16px}
 .axis.x{grid-column:1/-1;margin-right:46px}
 .axis.y{grid-template-columns:16px auto;gap:4px;justify-content:start}
-.axis.y b{writing-mode:vertical-rl;align-self:start}
+.axis.y b{writing-mode:vertical-rl;rotate:180deg;align-self:end}
 .axis.y svg{width:16px;height:0;min-height:100%}
 .axis b{font-weight:800}
 .map .board{padding:2.28%;box-shadow:0 1px 2px #0005,0 10px 18px -10px #0009}
 .map .zone h3{font-size:clamp(16px,6.4cqw,24px);--ty:4%}
 .map .zone p{position:absolute;left:9.5%;right:9.5%;top:38%;margin:0;background:#fffdf4;border-radius:2px;padding:clamp(4px,2cqw,8px) 5px;text-align:center;text-wrap:balance;font-size:clamp(13px,5.4cqw,16px);line-height:1.2;box-shadow:0 1px 1px #0003,0 6px 8px -5px #0008}
 @media(max-width:340px){.map .zone p{left:7%;right:7%;padding-inline:1px}}
-#guide .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
-#guide .foot p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}
-#guide .foot .btn{flex:none;margin-left:auto;min-width:96px}
+:is(#guide,#bookGuide) .foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px}
+:is(#guide,#bookGuide) .foot p{margin:0;font-size:15px;line-height:1.35;color:var(--soft)}
+:is(#guide,#bookGuide) .foot .btn{flex:none;margin-left:auto;min-width:96px}
+
+#guide .tip{margin:14px 0 0;font-size:15px;line-height:1.35}
+#bookGuide ul{list-style:none;margin:0;padding:0;display:grid;gap:13px}
+#bookGuide li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;font-size:16px;line-height:1.4}
+#bookGuide li>svg{width:26px;height:26px;fill:none;stroke:#0f4a52;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;justify-self:center}
+#bookGuide li>.grip-ic{stroke-width:3.4}
+#bookGuide li>.dot{width:18px;height:18px;margin:3px 0 0;justify-self:center}
+#bookGuide li b{display:block}
+@media(max-width:480px){#bookGuide ul{gap:9px}#bookGuide li{font-size:15px;line-height:1.3}#bookGuide .foot{margin-top:10px}}
+
+/* Arkisto: pieni salkku vihkon yllä */
+.bookTop{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:0 0 12px}
+.bookTop h2{margin:0}
+.cloth{background:#93583c url(kuvat/salkku.webp) 0 0/280px}
+#archBtn{--w:96px;position:relative;flex:none;width:var(--w);height:60px;margin:24px 0 -2px;padding:0;border:0;background:none;filter:drop-shadow(0 5px 6px #0007)}
+#archBtn i{position:absolute;display:block}
+#archBtn .bk{inset:8px 2px 0;border-radius:3px 3px 5px 5px;background-size:140px;box-shadow:inset 0 0 0 9px #0003}
+#archBtn .ed{left:4px;right:4px;bottom:3px;height:12px;border-radius:0 0 3px 3px;background:linear-gradient(#a8dd8a 0 20%,#62dfe3 0 40%,#d8ccfa 0 60%,#ffc4d4 0 80%,#fdeb84 0)}
+#archBtn .ld{inset:0 0 10px;border-radius:4px 4px 5px 5px;background-size:140px;box-shadow:0 1px 1px #0006,inset 0 0 0 .5px #ffffff30}
+#archBtn b{position:absolute;left:50%;top:7px;translate:-50% 0;background:#f8f1de;color:var(--ink);font:700 12.5px/1 var(--ui);padding:4px 8px;border-radius:2px;box-shadow:0 1px 1px #0005}
+#archBtn .kn{left:50%;bottom:13px;width:14px;height:14px;translate:-50% 0;background:url(kuvat/salkku-nappi.webp) 0/100% 100%;border-radius:50%;box-shadow:0 1px 2px #0008}
+#archBtn svg{position:absolute;left:50%;bottom:-1px;width:16px;height:24px;translate:-50% 0;fill:none;stroke:#2c1a12;stroke-width:1.8;overflow:visible}
+@media(hover:hover){#archBtn:hover{transform:translateY(-2px)}}
+
+/* Arkisto: avattu salkku */
+#arch{overflow:hidden}
+#arch::backdrop{background:#0b2226e0;animation:fade .25s}
+#arch .case{--tab:42px;height:100%;width:min(100%,940px);margin:0 auto;padding:10px 8px 50px;display:flex;flex-direction:column;perspective:1500px}
+.cover{flex:none;margin-right:var(--tab);padding:12px 14px 14px;border-radius:12px 12px 0 0;color:#fff;transform-origin:50% 100%;position:relative;box-shadow:inset 0 -14px 16px -12px #0009}
+.cover::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#3a1f14a8}
+.cover>*{position:relative}
+.cover .line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.cover h2{margin:0;font-size:clamp(26px,4vw,34px);line-height:1.05;font-weight:800}
+.cover h2:focus{outline:0}
+#archClose{width:44px;padding:0;border:0;border-radius:50%;color:var(--ink)}
+#archFind{width:100%;height:46px;border:0;border-radius:8px;background:#fffdf6;color:var(--ink);padding:0 14px;font:17px/1.2 var(--ui)}
+#archFind::placeholder{color:#5f5a50;opacity:1}
+.pocket{position:relative;flex:1;min-height:0;margin-right:var(--tab)}
+.pocket .bk{position:absolute;inset:0 0 -20px;border-radius:0 0 12px 12px;box-shadow:0 18px 34px -10px #000a}
+.pocket .bk::before{content:"";position:absolute;inset:0;border-radius:inherit;background:#3a1f1480}
+.pocket .lop{position:absolute;left:50%;bottom:-44px;width:44px;height:38px;translate:-50% 0;fill:none;stroke:#7a4c36;stroke-width:3.4;stroke-linecap:round;overflow:visible;filter:drop-shadow(0 2px 2px #0008)}
+.sheet{position:absolute;left:5px;right:0;top:0;background:var(--p);border-radius:0 0 7px 7px;box-shadow:0 1px 3px #0007}
+#leaf{position:absolute;inset:0 0 16px 5px;border-radius:0 0 7px 7px;background:color-mix(in srgb,var(--p,#efe6d2) 36%,#fffdf6);border:solid var(--p,#efe6d2);border-width:0 6px 6px;box-shadow:0 2px 4px #0007;overflow-y:auto;overscroll-behavior:contain;padding:14px clamp(10px,2.4vw,22px) 20px}
+#leaf:focus-visible{outline-offset:-4px}
+#leaf h3{margin:0 0 4px;font-size:20px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+#leaf h3 span{font-weight:500;font-size:15px;color:#454d50;white-space:nowrap}
+#leaf h4{margin:14px 0 8px;font-size:15px;line-height:1.2;font-weight:700;color:#3b4447}
+#leaf h4::first-letter{text-transform:uppercase}
+#leaf .hint{margin:12px 0 0;max-width:34em;font-size:16px;line-height:1.4;color:#454d50}
+#leaf .old{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.old button{position:relative;width:100%;aspect-ratio:1;padding:0;border:0;background:none;content-visibility:auto;contain-intrinsic-size:120px}
+.old .paper{display:flex;flex-direction:column;justify-content:space-between;padding:12% 8% 7%;box-shadow:0 1px 1px #0003,1px 7px 7px -4px #0008}
+.old .paper p{margin:0;padding-bottom:.16em;font:18px/1.14 var(--hand);text-align:center;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.old small{display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1.2;color:#333b3e}
+.old small svg{width:15px;height:15px;margin-left:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#leaf .more{margin:18px auto 0;display:flex}
+/* Välilehdet: levenevät kohti kansiota */
+.tabs{position:absolute;left:calc(100% - 1px);top:6px;bottom:22px;width:var(--tab);display:flex;flex-direction:column}
+.tabs button{position:relative;flex:1 1 0;min-height:0;margin:-2px 0;padding:0 3px 0 0;border:0;background:none;display:grid;place-items:center;isolation:isolate;font-weight:700;font-size:14px;line-height:1.1;color:#22282b;transition:translate .2s}
+.tabs button::before{content:"";position:absolute;z-index:-1;inset:1px 0;background:linear-gradient(90deg,#0000002e,#0000 22%),var(--p);border-radius:0 9px 9px 0;transform:perspective(60px) rotateY(11deg);transform-origin:0 50%;box-shadow:1px 2px 4px #0007}
+.tabs span{writing-mode:vertical-rl;max-height:calc(100% - 26px);overflow:hidden;text-align:center;overflow-wrap:anywhere}
+.tabs button:nth-child(1){z-index:5}.tabs button:nth-child(2){z-index:4}.tabs button:nth-child(3){z-index:3}.tabs button:nth-child(4){z-index:2}.tabs button:nth-child(5){z-index:1}
+.tabs [aria-selected=false]{translate:-4px 0}
+.tabs [aria-selected=false]::before{filter:brightness(.9)}
+.tabs [aria-selected=true]{z-index:6!important;font-weight:800}
+.tabs [aria-selected=true]::before{background:var(--p)}
+@media(min-width:700px){#arch .case{--tab:156px;padding-top:22px;padding-bottom:48px}.tabs{bottom:auto}.tabs button{flex:0 0 74px;font-size:17px;padding:0 30px 0 12px}.tabs button::before{transform:perspective(180px) rotateY(13deg)}.tabs span{writing-mode:horizontal-tb;max-height:58px}#leaf .old{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px}.old .paper p{font-size:21px}.cover .line{margin-bottom:12px}}
+/* Suljettu kansi, nappi ja kuminauha avautumisen ajaksi */
+#lid{position:absolute;inset:0 -3px -14px;z-index:20;border-radius:2px 2px 12px 12px;transform-origin:50% 0;box-shadow:0 2px 3px #0007,0 20px 30px -12px #000a,inset 0 0 0 1px #ffffff26;display:none}
+#lid b{position:absolute;left:50%;top:24%;translate:-50% 0;background:#f8f1de;color:var(--ink);font:800 clamp(24px,7vw,40px)/1 var(--ui);letter-spacing:-.01em;padding:.5em .9em;border-radius:3px;box-shadow:0 2px 3px #0006}
+#lid i{position:absolute;left:50%;bottom:76px;width:58px;height:58px;translate:-50% 0;background:url(kuvat/salkku-nappi.webp) 0/100% 100%;border-radius:50%;box-shadow:1px 4px 6px #0008}
+#lid svg{position:absolute;left:50%;bottom:-8px;width:60px;height:120px;translate:-50% 0;fill:none;stroke:#20130d;stroke-width:4;overflow:visible;filter:drop-shadow(0 2px 2px #0007)}
+.shut #lid{display:block}
+.shut .cover,.shut .tabs,.shut .lop{visibility:hidden}
+/* Arkistoitu lappu suurena */
+#oldOne{width:min(100% - 32px,440px);height:fit-content;max-height:calc(100dvh - 24px);margin:auto;overflow-y:auto;padding:12px 0 2px}
+#oldOne::backdrop{background:#0a1c1fcc}
+#oldOne .paper{display:block;height:auto;min-height:min(62vw,270px);padding:30px 24px 20px}
+#oldOne h2{margin:0;outline:0;font:clamp(28px,8vw,36px)/1.12 var(--hand);text-align:center;overflow-wrap:anywhere;hyphens:auto}
+#oldOne .txt{margin:18px 0 0;padding-top:12px;border-top:1.5px dashed #0005;font:20px/1.35 var(--hand);white-space:pre-wrap;overflow-wrap:anywhere}
+#oldOne .when{margin:18px 0 0;text-wrap:balance;font-size:15px;line-height:1.35;text-align:center}
+#oldOne .line{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+#oldOne .line .btn{flex:1 1 auto}
+#oldOne [hidden]{display:none}
 
 /* Suuri lappu */
 #big{overflow:auto}
@@ -273,7 +387,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 #toast{position:fixed;left:50%;bottom:88px;translate:-50% 0;z-index:60;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:10px;box-shadow:0 12px 30px #0009;width:max-content;max-width:calc(100% - 32px)}
 #toast[hidden]{display:none}
 #toast span{overflow-wrap:anywhere}
-#toast button{min-height:44px;padding:6px 14px;border:0;border-radius:7px;background:#fff06a;color:#22282b;font-weight:700}
+#toast button{flex:none;min-height:44px;padding:6px 14px;border:0;border-radius:7px;background:#fff06a;color:#22282b;font-weight:700}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*,::backdrop{transition:none!important;animation:none!important}}
 </style>
@@ -288,26 +402,28 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
   <main id="main">
     <section class="today" aria-labelledby="dayTitle">
       <h2 id="dayTitle">Päivän tärkeimmät tehtävät <span id="day"></span></h2>
-      <div class="slot mit"><label for="f-mit"><b>MIT</b><span>Most Important Task</span></label><textarea id="f-mit" rows="1" maxlength="200" placeholder="Päivän tärkein tehtävä"></textarea></div>
-      <div class="slot"><label for="f-sit1"><b>1 SIT</b><span>Small Important Task</span></label><textarea id="f-sit1" rows="1" maxlength="200" placeholder="Ensimmäinen tärkeä lisätehtävä"></textarea></div>
-      <div class="slot"><label for="f-sit2"><b>2 SIT</b><span>Small Important Task</span></label><textarea id="f-sit2" rows="1" maxlength="200" placeholder="Toinen tärkeä lisätehtävä"></textarea></div>
-      <div class="slot"><label for="f-sat"><b>1 SAT</b><span>Small Additional Task</span></label><textarea id="f-sat" rows="1" maxlength="200" placeholder="Pienempi lisätehtävä"></textarea></div>
+      <div class="slot mit"><label for="f-mit"><b>MIT</b><span>Most Important Task</span></label><textarea id="f-mit" rows="1" maxlength="200" placeholder="Päivän tärkein tehtävä"></textarea><button class="done" type="button" aria-label="MIT tehty" title="Merkitse tehdyksi"></button></div>
+      <div class="slot"><label for="f-sit1"><b>1 SIT</b><span>Small Important Task</span></label><textarea id="f-sit1" rows="1" maxlength="200" placeholder="Ensimmäinen tärkeä lisätehtävä"></textarea><button class="done" type="button" aria-label="1 SIT tehty" title="Merkitse tehdyksi"></button></div>
+      <div class="slot"><label for="f-sit2"><b>2 SIT</b><span>Small Important Task</span></label><textarea id="f-sit2" rows="1" maxlength="200" placeholder="Toinen tärkeä lisätehtävä"></textarea><button class="done" type="button" aria-label="2 SIT tehty" title="Merkitse tehdyksi"></button></div>
+      <div class="slot"><label for="f-sat"><b>1 SAT</b><span>Small Additional Task</span></label><textarea id="f-sat" rows="1" maxlength="200" placeholder="Pienempi lisätehtävä"></textarea><button class="done" type="button" aria-label="1 SAT tehty" title="Merkitse tehdyksi"></button></div>
     </section>
 
     <section class="board" aria-label="Tehtäväseinä">
       <div class="cork" id="cork">
-        <img id="strings" src="kuvat/narut.webp" alt="" draggable="false">
-        <section class="zone" data-zone="someday"><h2>SOMEDAY</h2></section>
-        <section class="zone" data-zone="obs"><h2>OBS!</h2></section>
-        <section class="zone" data-zone="vip"><h2>VIP</h2></section>
-        <section class="zone" data-zone="prio"><h2>PRIO</h2></section>
+        <div class="ropes"><img id="strings" src="kuvat/narut-vp.webp" alt="" draggable="false"></div>
+        <section class="zone" data-zone="vip"><h2><button type="button">VIP</button></h2></section>
+        <section class="zone" data-zone="prio"><h2><button type="button">PRIO</button></h2></section>
+        <section class="zone" data-zone="someday"><h2><button type="button">SOMEDAY</button></h2></section>
+        <section class="zone" data-zone="obs"><h2><button type="button">OBS!</button></h2></section>
         <p id="empty" hidden>Kirjoita tehtävä alla olevaan vihkoon ja siirrä se sieltä taululle haluamaasi osioon tärkeyden ja kiireellisyyden perusteella.</p>
+        <button class="btn" id="zoomOut" type="button" aria-label="Näytä koko taulu" title="Näytä koko taulu" hidden></button>
       </div>
     </section>
-    <button class="btn" id="infoBtn" type="button" aria-haspopup="dialog" aria-label="Taulun ohje" title="Taulun ohje"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="16" cy="16" r="14.7"/><circle cx="15.9" cy="8.9" r="2.35"/><path d="M12.2 13.1h5.4q.6 0 .6.6v8.5h1.6q.7 0 .7.7v1.2q0 .7-.7.7h-7.6q-.7 0-.7-.7v-1.2q0-.7.7-.7h1.6v-6.5h-1.6q-.7 0-.7-.7v-1.2q0-.7.7-.7z"/></svg></button>
+    <button class="btn info" id="infoBtn" type="button" aria-haspopup="dialog" aria-label="Taulun ohje" title="Taulun ohje"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="16" cy="16" r="14.7"/><circle cx="15.9" cy="8.9" r="2.35"/><path d="M12.2 13.1h5.4q.6 0 .6.6v8.5h1.6q.7 0 .7.7v1.2q0 .7-.7.7h-7.6q-.7 0-.7-.7v-1.2q0-.7.7-.7h1.6v-6.5h-1.6q-.7 0-.7-.7v-1.2q0-.7.7-.7z"/></svg></button>
 
     <section class="book" aria-labelledby="todoTitle">
-      <h2 id="todoTitle">TO-DO</h2>
+      <div class="bookTop"><h2 id="todoTitle">TO-DO</h2>
+        <button id="archBtn" type="button" aria-haspopup="dialog" title="Avaa arkisto"><i class="bk cloth"></i><i class="ed"></i><i class="ld cloth"></i><svg viewBox="0 0 16 24" aria-hidden="true"><path d="M7 23.500C7 17 3 13 3.500 7M9 23.500C9 17 13 13 12.500 7"/></svg><i class="kn"></i><b>Arkisto</b></button></div>
       <div class="spread" id="spread"></div>
       <button class="btn" id="nameBtn" type="button" aria-haspopup="dialog" aria-label="Muokkaa vihkon otsikoita" title="Muokkaa vihkon otsikoita"></button>
     </section>
@@ -316,7 +432,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 
 <dialog id="page" aria-labelledby="pageTitle">
   <div class="in">
-    <div class="bar"><h2 id="pageTitle"></h2><button class="btn" id="pageClose"></button></div>
+    <div class="bar"><h2 id="pageTitle"></h2><div class="tail"><button class="btn info" id="pageInfo" type="button" aria-haspopup="dialog" aria-label="Vihkon ohje" title="Vihkon ohje"></button><button class="btn" id="pageClose" type="button" aria-label="Sulje" title="Sulje"></button></div></div>
     <ul id="rows"></ul>
     <form class="add" id="addForm"><label class="sr" for="addInput">Uusi tehtävä</label><input id="addInput" maxlength="200" autocomplete="off" placeholder="Uusi tehtävä"><button class="btn dark">Lisää</button></form>
   </div>
@@ -343,15 +459,49 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
   <div class="map">
     <div class="axis x"><b>Kiireellisyys kasvaa</b><svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gx"><stop stop-color="#b9d6d8"/><stop offset="1" stop-color="#0f4a52"/></linearGradient></defs><path fill="url(#gx)" d="M0 7L280 4V0L300 8L280 16V12L0 9z"/></svg></div>
     <div class="board"><div class="cork">
-        <img src="kuvat/narut.webp" alt="" draggable="false">
-        <section class="zone" data-zone="someday"><h3>SOMEDAY</h3><p>Ei kiireellinen,<br>vähemmän tärkeä</p></section>
-        <section class="zone" data-zone="obs"><h3>OBS!</h3><p>Kiireellinen,<br>vähemmän tärkeä</p></section>
+        <img src="kuvat/narut-vp.webp" alt="" draggable="false">
         <section class="zone" data-zone="vip"><h3>VIP</h3><p>Tärkeä,<br>ei kiireellinen</p></section>
         <section class="zone" data-zone="prio"><h3>PRIO</h3><p>Tärkeä ja<br>kiireellinen</p></section>
+        <section class="zone" data-zone="someday"><h3>SOMEDAY</h3><p>Ei kiireellinen,<br>vähemmän tärkeä</p></section>
+        <section class="zone" data-zone="obs"><h3>OBS!</h3><p>Kiireellinen,<br>vähemmän tärkeä</p></section>
     </div></div>
-    <div class="axis y"><svg viewBox="0 0 16 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gy" x2="0" y2="1"><stop stop-color="#b9d6d8"/><stop offset="1" stop-color="#0f4a52"/></linearGradient></defs><path fill="url(#gy)" d="M7 0L4 280H0L8 300L16 280H12L9 0z"/></svg><b>Tärkeys kasvaa</b></div>
+    <div class="axis y"><svg viewBox="0 0 16 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="gy" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#b9d6d8"/><stop offset="1" stop-color="#0f4a52"/></linearGradient></defs><path fill="url(#gy)" d="M7 300L4 20H0L8 0L16 20H12L9 300z"/></svg><b>Tärkeys kasvaa</b></div>
   </div>
+  <p class="tip"><b>Osio suuremmaksi:</b> pidä sen otsikkolappua hetki pohjassa.</p>
   <div class="foot"><p id="guideNote">Löydät ohjeen myöhemmin taulun alta.</p><button class="btn dark" id="guideClose">Selvä</button></div>
+</dialog>
+
+<dialog id="bookGuide" aria-labelledby="bookGuideTitle">
+  <h2 id="bookGuideTitle" tabindex="-1">Näin käytät vihkoa</h2>
+  <ul>
+    <li data-ic="plus"><span><b>Lisää tehtävä</b>Kirjoita se alareunan kenttään ja paina Lisää.</span></li>
+    <li data-ic="grip"><span><b>Vaihda järjestystä</b>Vedä tehtävää pisteistä ylös tai alas.</span></li>
+    <li data-ic="board"><span><b>Siirrä korkkitaululle</b>Vedä pisteistä oikeaan yläkulmaan ilmestyvälle taululle tai napauta pisteitä ja valitse osio.</span></li>
+    <li><i class="dot" data-zone="prio"></i><span><b>Värillinen nasta</b>Tehtävä on jo taululla, ja väri kertoo osion. Järjestys vaihtuu saman osion sisällä.</span></li>
+    <li data-ic="note"><span><b>Avaa muistilappu</b>Kääntöpuolella on tilaa muistiinpanoille.</span></li>
+    <li data-ic="trash"><span><b>Poista tehtävä</b>Se poistuu vihkosta ja taululta.</span></li>
+    <li data-ic="hand"><span><b>Suoraan etusivulta</b>Pidä tehtävää hetki pohjassa ja vedä se taululle avaamatta vihkoa.</span></li>
+  </ul>
+  <div class="foot"><button class="btn dark" id="bookGuideClose">Selvä</button></div>
+</dialog>
+
+<dialog id="arch" aria-labelledby="archTitle">
+  <div class="case" id="case">
+    <div class="cover cloth"><div class="line"><h2 id="archTitle" tabindex="-1">Arkisto</h2><button class="btn" id="archClose" type="button" aria-label="Sulje" title="Sulje"></button></div>
+      <input id="archFind" type="search" autocomplete="off" enterkeyhint="search" placeholder="Etsi lappua" aria-label="Etsi arkistosta"></div>
+    <div class="pocket" id="pocket">
+      <div class="bk cloth"></div><div id="sheets"></div>
+      <svg class="lop" viewBox="0 0 44 38" aria-hidden="true"><path d="M21 1C18 12 5 20 8 30S34 36 35 26S25 10 23 1"/></svg>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Arkiston osiot" aria-orientation="vertical"></div>
+      <div id="leaf" role="tabpanel" tabindex="0"></div>
+      <div id="lid" class="cloth" aria-hidden="true"><b>Arkisto</b><svg id="band" viewBox="0 0 60 120"><path d="M27 119C25 84 8 62 7 26M33 119C35 84 52 62 53 26"/></svg><i></i></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="oldOne" aria-labelledby="oldTitle">
+  <div class="paper" id="oldPaper"><h2 id="oldTitle" tabindex="-1"></h2><p class="txt" id="oldText"></p><p class="when" id="oldWhen"></p></div>
+  <div class="line"><button class="btn dark" id="oldBack" type="button"></button><button class="btn" id="oldClose" type="button">Sulje</button><button class="btn" id="oldDel" type="button">Poista lopullisesti</button></div>
 </dialog>
 
 <dialog id="walls" aria-labelledby="wallsTitle">
@@ -382,7 +532,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const ICONS = {
-  x: 'M6 6l12 12M18 6L6 18', up: 'M12 19V5M6 11l6-6 6 6', down: 'M12 5v14M6 13l6 6 6-6',
+  x: 'M6 6l12 12M18 6L6 18', check: 'M5 12.5l4.7 4.7L19.2 7', plus: 'M12 5v14M5 12h14', board: 'M4 4h16v16H4zM12 4v16M4 12h16', hand: 'M9 11V4.5a1.5 1.5 0 0 1 3 0V10M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 11V9.8a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6c-3 0-4.300-1.500-5.500-3.800L4.300 13.500a1.400 1.400 0 0 1 2.400-1.400L9 15',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5', note: 'M5 4h14v10l-6 6H5zM19 14h-6v6',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', flip: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
   pen: 'M4 20l1-5L16 4l4 4L9 19z', edit: 'M11.5 5H4v15h15v-7.5M9 15l.8-3.8L18.2 2.8l3 3-8.4 8.4z', wall: 'M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19'
@@ -390,7 +540,7 @@ const ICONS = {
 const icon = n => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n]}"/></svg>`; return t.content.firstChild; };
 const icBtn = (n, label, fn, cls = '') => { const b = el('button', { type: 'button', className: 'ic ' + cls, title: label, onclick: fn }, icon(n)); b.setAttribute('aria-label', label); return b; };
 
-const ZONES = [['someday', 'SOMEDAY'], ['obs', 'OBS!'], ['vip', 'VIP'], ['prio', 'PRIO']];   // taulun järjestys
+const ZONES = [['vip', 'VIP'], ['prio', 'PRIO'], ['someday', 'SOMEDAY'], ['obs', 'OBS!']];   // taulun järjestys
 const ZNAME = Object.fromEntries(ZONES);
 const RANK = { prio: 0, obs: 1, vip: 2, someday: 3 };                                        // prioriteettijärjestys vihkossa
 const CATS = [['business', 'Bisnes'], ['some', 'Some'], ['oppiminen', 'Oppiminen'], ['muut', 'Muut']];
@@ -402,7 +552,7 @@ const played = (a, n) => Promise.race([a.finished.catch(() => {}), new Promise(r
 
 /* ---------- Tallennus ----------
    docs on ainoa totuus: 't-<id>' = tehtävä, 'focus-<paikka>' = MIT/SIT/SAT, 'wall' = seinä, 'ohje' = taulun ohje on nähty,
-   'otsikot' = vihkon omat otsikot.
+   'otsikot' = vihkon omat otsikot, 'a-<id>' = arkistoitu (kuitattu) tehtävä.
    Paikallisesti avattuna tiedot ovat localStoragessa, julkaistuna sivuna käyttäjän
    omassa yksityisessä tietokannassa. Lähettämättömät muutokset odottavat outboxissa. */
 const KEY = 'tehtavaseina.v1';
@@ -567,44 +717,114 @@ const setVal = (t, v) => { if (document.activeElement !== t && t.value !== v) t.
 /* ---------- Taulu: laput ---------- */
 const cork = $('cork'), notes = new Map();
 let drag = null;
+let zoom = null;                          // suurennettu osio
+const ROOM = 5;                           // näin monta lappua osiossa näkyy aina vierekkäin; seuraavat pinoutuvat
+function grid(n, W, H, cap) {             // suurin lappukoko, jolla n lappua mahtuu alueelle limittymättä
+  let best = { w: 0 };
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min(cap, W / c - 1, H / r - 1); if (w >= best.w) best = { w, c, r }; }
+  return best;
+}
 function layout() {
-  const Z = cork.clientWidth / 2, h2 = cork.querySelector('h2'), top = h2.offsetTop + h2.offsetHeight + 2;
-  const A = { x: Z * .075, y: Math.max(Z * .19, top + 5), w: Z * .85 }; A.h = Z * .94 - A.y;
-  const w = Math.round(Math.max(66, Math.min(136, Z * .282)));
-  const cols = Math.max(2, Math.floor((A.w + 4) / (w + 2)));
-  const seen = new Set();
+  const half = cork.clientWidth / 2, seen = new Set();
   ZONES.forEach(([z], zi) => {
-    const list = all().filter(t => t.zone === z), ox = (zi % 2) * Z, oy = (zi > 1) * Z;
-    const rows = Math.max(2, Math.ceil((Math.max(-1, ...list.map(t => t.slot ?? -1)) + 1) / cols));
-    const sx = (A.w - w) / (cols - 1), sy = Math.min(w * 1.1, (A.h - w) / (rows - 1));
+    const on = zoom === z, Z = on ? half * 2 : half, ox = on ? 0 : (zi % 2) * Z, oy = on ? 0 : (zi > 1) * Z;
+    const h2 = cork.querySelector(`.zone[data-zone=${zoom && !on ? zoom : z}] h2`), top = zoom && !on ? Z * .25 : h2.offsetTop + h2.offsetHeight + 4;
+    const list = all().filter(t => t.zone === z).sort((a, b) => b.wallOrder - a.wallOrder);   // vihkon ylin jää pinossa päällimmäiseksi
+    const cap = on ? Math.min(210, Z * .46) : Math.max(66, Math.min(136, Z * .282)), x0 = Z * .05, W = Z * .9, H = Z * .95 - top;
+    let room = ROOM; while (room < list.length && grid(room + 1, W, H, cap).w >= (on ? 64 : cap)) room++;
+    const layers = Math.ceil(list.length / room) || 1, off = layers > 1 ? Math.min(Z * .035, Z * .12 / (layers - 1)) : 0, pile = off * (layers - 1);
+    const g = grid(Math.min(list.length, room) || 1, W - pile, H - pile, cap), w = Math.floor(g.w), c = Math.max(2, g.c), n = Math.min(list.length, room);
+    const sx = (W - pile - w) / (c - 1), sy = g.r > 1 ? Math.min(w * 1.12, (H - pile - w) / (g.r - 1)) : 0;
+    const cells = Array.from({ length: n }, (_, i) => {
+      const row = Math.floor(i / c), inRow = Math.min(c, n - row * c);
+      return { x: x0 + (i % c + (row ? (c - inRow) / 2 : 0)) * sx, y: top + row * sy };
+    });
+    const pos = new Map(), fix = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    for (let l = 0; l < layers; l++) {
+      const part = list.slice(l * room, (l + 1) * room), jit = Math.min(3, w / 30);
+      const want = part.map(t => t.x != null ? { x: fix(t.x * Z - w / 2, x0, Z * .95 - w), y: fix(t.y * Z - w / 2, top, Z * .95 - w) } : cells[t.slot % n] || cells[0]);
+      const clash = layers > 1 || want.some((p, i) => want.some((q, j) => j < i && Math.abs(p.x - q.x) < w * .88 && Math.abs(p.y - q.y) < w * .88));
+      if (!clash) { part.forEach((t, i) => { const h = hash(t.id), f = t.x != null ? 0 : jit; pos.set(t.id, { x: want[i].x + (h % 3 - 1) * f, y: want[i].y + ((h >> 4) % 3) * f, l }); }); continue; }
+      const pairs = part.flatMap((t, i) => cells.map((q, j) => ({ t, j, d: Math.hypot(q.x - want[i].x, q.y - want[i].y) }))).sort((a, b) => a.d - b.d), used = new Set();
+      for (const { t, j } of pairs) if (!pos.has(t.id) && !used.has(j)) { used.add(j); const h = hash(t.id); pos.set(t.id, { x: cells[j].x + l * off + (h % 3 - 1) * jit / 2, y: cells[j].y + l * off, l }); }
+    }
     for (const t of list) {
       seen.add(t.id);
       let b = notes.get(t.id);
       if (!b) { b = makeNote(t.id); notes.set(t.id, b); cork.append(b); }
+      b.classList.toggle('off', !!zoom && !on);
       if (drag?.el === b) continue;
-      const h = hash(t.id); let x, y;
-      if (t.x != null) { x = t.x * Z - w / 2; y = t.y * Z - w / 2; }
-      else { const s = t.slot || 0; x = A.x + (s % cols) * sx + h % 5 - 2; y = A.y + Math.floor(s / cols) * sy + (h >> 4) % 7 - 3; }
-      x = Math.max(Z * .05, Math.min(Z * .95 - w, x)); y = Math.max(top, Math.min(Z * .95 - w, y));
-      Object.assign(b.style, { left: ox + x + 'px', top: oy + y + 'px', width: w + 'px', height: w + 'px', zIndex: 4 + (t.slot ?? 20) });
+      const p = pos.get(t.id), x = fix(p.x, Z * .04, Z * .96 - w), y = fix(p.y, top - 2, Z * .96 - w);
+      Object.assign(b.style, { left: ox + x + 'px', top: oy + y + 'px', width: w + 'px', height: w + 'px', zIndex: 4 + Math.min(p.l, 5) * 10 });
       b.dataset.zone = z; b.dataset.cat = t.cat;
+      if (b.w && b.w !== w && !calm && !(zoom && !on)) b.animate([{ transform: `scale(${b.w / w})` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      b.w = w;
       const sig = t.title + '|' + w;
-      if (b.sig !== sig) { b.sig = sig; b.setAttribute('aria-label', `${t.title}. Avaa muistilappu.`); fit(b.p, t.title, b.paper, Math.round(w / 5.4), 13); }
+      if (b.sig !== sig) { b.sig = sig; b.setAttribute('aria-label', `${t.title}. Avaa muistilappu.`); fit(b.p, t.title, b.paper, w < 60 ? Math.round(w / 4.6) : Math.round(w / 5.4), w < 64 ? 8 : 13); }
     }
   });
   for (const [id, b] of notes) if (!seen.has(id)) { b.remove(); notes.delete(id); }
-  $('empty').hidden = seen.size > 0;
+  $('empty').hidden = seen.size > 0 || !!zoom;
+}
+/* Osion suurennus: otsikkoa pidetään hetki pohjassa. Näppäimistöllä riittää Enter. */
+const ropes = $('strings'), HOLD = 450; let watcher = null;
+function setZoom(z) {
+  if (z === zoom) return;
+  const was = zoom; zoom = z; const sec = cork.querySelector(`.zone[data-zone=${z || was}]`), i = ZONES.findIndex(q => q[0] === (z || was));
+  const origin = `${i % 2 * 100}% ${(i > 1) * 100}%`;
+  cork.classList.toggle('zoomed', !!z); sec.classList.toggle('on', !!z); $('zoomOut').hidden = !z;
+  ropes.style.transformOrigin = origin; ropes.style.transform = z ? 'scale(2)' : '';
+  if (!calm) { sec.style.transformOrigin = z ? origin : '50% 50%'; sec.animate([{ transform: `scale(${z ? .5 : 1.3})` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  layout();
+  watcher?.destroy(); watcher = null;
+  if (z) {
+    const r = document.querySelector('.board').getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) scrollTo({ top: scrollY + (r.height > innerHeight ? r.top : r.top < 0 ? r.top - 8 : r.bottom - innerHeight + 8), behavior: calm ? 'auto' : 'smooth' });
+    if (window.CloseWatcher) {             // Esc ja puhelimen paluuele; selain sallii tämän vasta, kun sormi on nostettu
+      const watch = () => { if (zoom !== z || watcher) return; watcher = new CloseWatcher(); watcher.onclose = () => { watcher = null; setZoom(null); }; };
+      navigator.userActivation?.isActive ? watch() : addEventListener('pointerup', () => setTimeout(watch), { once: true });
+    }
+    $('zoomOut').focus({ preventScroll: true });
+  } else sec.querySelector('button').focus({ preventScroll: true });
+}
+if (!window.CloseWatcher) addEventListener('keydown', e => { if (e.key === 'Escape' && zoom && !document.querySelector('dialog[open]')) setZoom(null); });
+const swallow = () => {                   // sormen nosto pidon jälkeen ei saa avata lappua, joka tuli sen alle
+  const eat = e => { e.stopPropagation(); e.preventDefault(); };
+  addEventListener('click', eat, { capture: true, once: true });
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => setTimeout(() => removeEventListener('click', eat, { capture: true }), 350), { once: true });
+};
+$('zoomOut').append(icon('x')); $('zoomOut').onclick = () => setZoom(null);
+for (const b of cork.querySelectorAll('.zone h2 button')) {
+  const z = b.closest('.zone').dataset.zone, h2 = b.parentNode; let t = null, from = null;
+  const stop = () => { clearTimeout(t); t = null; h2.classList.remove('hold'); };
+  b.setAttribute('aria-description', 'Suurenna osio pitämällä pohjassa');
+  b.addEventListener('pointerdown', e => { if (e.button) return; from = [e.clientX, e.clientY]; h2.classList.add('hold'); t = setTimeout(() => { stop(); swallow(); setZoom(zoom ? null : z); }, HOLD); });
+  b.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) stop(); });
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, stop);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', e => {
+    if (zoom || !e.detail) setZoom(zoom ? null : z); else toast('Suurenna osio pitämällä otsikkoa hetki pohjassa.');
+  });
+}
+const zoneAt = (cx, cy) => {              // taulun kohta ruudun pisteessä: osio ja sijainti sen sisällä
+  const r = cork.getBoundingClientRect(), x = (cx - r.left) / r.width, y = (cy - r.top) / r.height;
+  if (x < 0 || y < 0 || x >= 1 || y >= 1) return null;
+  return zoom ? { z: zoom, x, y } : { z: ZONES[(x >= .5) + 2 * (y >= .5)][0], x: x * 2 % 1, y: y * 2 % 1 };
+};
+const markZone = z => document.querySelectorAll('.board .zone').forEach(n => n.classList.toggle('over', n.dataset.zone === z));
+function dropAt(id, at) {
+  const old = get(id), m = old.zone !== at.z; place(id, at.z, +at.x.toFixed(4), +at.y.toFixed(4));
+  if (m) toast(`Tehtävä on nyt alueella ${ZNAME[at.z]}`, restore(old));
 }
 function makeNote(id) {
   const p = el('p'), paper = el('span', { className: 'paper' }, p), b = el('button', { type: 'button', className: 'note' }, paper, el('i', { className: 'pin' }));
   b.p = p; b.paper = paper; b.style.setProperty('--rot', rot(id) + 'deg');
   let press = null, moved = false, hold;
   const begin = () => { drag = { el: b }; moved = true; last = null; b.classList.add('drag'); requestAnimationFrame(edgeScroll); };
-  const zoneAt = (cx, cy) => { const r = cork.getBoundingClientRect(), x = (cx - r.left) / r.width * 2, y = (cy - r.top) / r.height * 2; return x < 0 || y < 0 || x > 2 || y > 2 ? null : { z: ZONES[(x >= 1) + 2 * (y >= 1)][0], x: x % 1, y: y % 1 }; };
   const centre = e => [e.clientX - press.dx, e.clientY - press.dy];
   const slotAt = (x, y) => SLOTS.find(k => { const r = $('f-' + k).parentNode.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y < r.bottom; });
   const mark = (z, k) => {
-    document.querySelectorAll('.zone').forEach(n => n.classList.toggle('over', n.dataset.zone === z));
+    markZone(z);
     for (const s of SLOTS) $('f-' + s).parentNode.classList.toggle('over', s === k);
     b.classList.toggle('mini', !!k);
   };
@@ -641,7 +861,7 @@ function makeNote(id) {
     drag = null; b.classList.remove('drag'); mark(null);
     const t = get(id);
     if (k && t) { noteToSlot(id, k); layout(); }
-    else if (at && t) { const old = t, m = t.zone !== at.z; place(id, at.z, +at.x.toFixed(4), +at.y.toFixed(4)); if (m) toast(`Tehtävä on nyt alueella ${ZNAME[at.z]}`, restore(old)); }
+    else if (at && t) { dropAt(id, at); layout(); }
     else render();
   };
   b.addEventListener('pointerup', e => end(e, true));
@@ -653,6 +873,43 @@ function makeNote(id) {
 }
 const boardSize = new ResizeObserver(() => { cork.querySelectorAll('.note').forEach(n => n.style.transition = 'none'); layout(); requestAnimationFrame(() => cork.querySelectorAll('.note').forEach(n => n.style.transition = '')); });
 
+/* ---------- Vihko: tehtävän raahaus suoraan taululle ---------- */
+function dragLine(col) {
+  let p = null, ghost = null, hold, last = null, li = null;
+  const spot = e => [e.clientX, e.clientY - (p.touch ? 34 : 0)];      // sormella lappu kulkee sormen yläpuolella
+  const follow = () => { const [x, y] = spot(last), s = ghost.offsetWidth / 2; ghost.style.left = x - s + 'px'; ghost.style.top = y - s + 'px'; markZone(zoneAt(x, y)?.z); };
+  const begin = id => {
+    if (!p || !get(p.id)) return;
+    ghost = el('div', { className: 'ghost paper line', textContent: get(p.id).title }); ghost.dataset.cat = col.dataset.cat; document.body.append(ghost);
+    drag = { el: ghost }; col.moved = true; li.classList.add('lift'); col.setPointerCapture(id); follow(); requestAnimationFrame(edge);
+  };
+  const edge = () => {                     // sivu vierii ylöspäin, kunnes koko taulu on näkyvissä
+    if (!ghost) return;
+    const top = document.querySelector('.board').getBoundingClientRect().top;
+    if (last.clientY < 120 && top < 10) { scrollBy(0, Math.max(-16, top - 10, (last.clientY - 120) / 5)); follow(); }
+    requestAnimationFrame(edge);
+  };
+  col.addEventListener('pointerdown', e => {
+    col.moved = false; li = e.target.closest('li[data-id]'); if (e.button || !li || ghost) return;
+    p = { id: li.dataset.id, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' }; last = e;
+    if (p.touch) hold = setTimeout(begin, 280, e.pointerId);
+  });
+  col.addEventListener('pointermove', e => {
+    if (!p) return; last = e;
+    if (!ghost) { if (Math.hypot(e.clientX - p.x, e.clientY - p.y) <= 6) return; if (p.touch) { clearTimeout(hold); p = null; return; } begin(e.pointerId); }
+    if (ghost) follow();
+  });
+  const end = (e, ok) => {
+    clearTimeout(hold); if (!p) return;
+    const at = ghost && ok && zoneAt(...spot(e)), id = p.id; p = null; if (!ghost) return;
+    ghost.remove(); ghost = null; drag = null; markZone(null); li.classList.remove('lift');
+    if (at && get(id)) dropAt(id, at);
+  };
+  col.addEventListener('pointerup', e => end(e, true)); col.addEventListener('pointercancel', e => end(e, false));
+  col.addEventListener('touchmove', e => { if (ghost) e.preventDefault(); }, { passive: false });
+  col.addEventListener('contextmenu', e => { if (p?.touch) e.preventDefault(); });
+}
+
 /* ---------- Vihko: neljä kolumnia ---------- */
 const MAXROWS = 14;
 let quiet = null, hoverT = null, mouse = [0, 0];
@@ -661,8 +918,10 @@ addEventListener('scroll', () => { clearTimeout(hoverT); hoverT = null; }, { pas
 const colEls = CATS.map(([c, name]) => {
   const ul = el('ul'), btn = el('button', { type: 'button', textContent: name }), col = el('section', { className: 'col' }, el('h3', {}, btn), ul);
   btn.setAttribute('aria-label', `${name}: avaa lista`); col.dataset.cat = c; col.ul = ul;
-  col.addEventListener('click', () => openPage(c, col));
-  col.addEventListener('pointermove', e => {           // avautuu, kun hiiri pysähtyy kolumnin päälle
+  col.addEventListener('click', () => { if (col.moved) { col.moved = false; return; } openPage(c, col); });
+  dragLine(col);
+  col.addEventListener('pointermove', e => {           // avautuu, kun hiiri pysähtyy kolumnin päälle; tehtävän päällä ei, jotta siihen voi tarttua
+    if (e.target.closest('li[data-id]')) { clearTimeout(hoverT); hoverT = null; return; }
     if (e.pointerType !== 'mouse' || hoverT || quiet === c || drag || !(e.movementX || e.movementY) || e.buttons) return;
     hoverT = setTimeout(() => { hoverT = null; openPage(c, col); }, 260);
   });
@@ -701,7 +960,7 @@ function renderCols() {
   for (const col of colEls) {
     const list = inCat(col.dataset.cat);
     const items = list.slice(0, MAXROWS).map(t => {
-      const li = el('li'); if (t.zone) { const d = el('i', { className: 'dot', title: ZNAME[t.zone] }); d.dataset.zone = t.zone; li.append(d, el('span', { className: 'sr', textContent: ZNAME[t.zone] + ': ' })); }
+      const li = el('li'); li.dataset.id = t.id; if (t.zone) { const d = el('i', { className: 'dot', title: ZNAME[t.zone] }); d.dataset.zone = t.zone; li.append(d, el('span', { className: 'sr', textContent: ZNAME[t.zone] + ': ' })); }
       li.append(soft(t.title)); return li;
     });
     if (list.length > MAXROWS) items.push(el('li', { className: 'hint', textContent: `+ ${list.length - MAXROWS} muuta` }));
@@ -735,7 +994,13 @@ page.addEventListener('close', () => {
   openCat = null; rowEls.clear(); $('rows').replaceChildren(); document.body.append($('toast'));
   quiet = document.elementFromPoint(...mouse)?.closest('.col')?.dataset.cat || null;
 });
-$('pageClose').append(icon('x'), 'Sulje'); $('pageClose').onclick = closePage;
+$('pageClose').append(icon('x')); $('pageClose').onclick = closePage;
+const bookGuide = $('bookGuide');
+for (const li of bookGuide.querySelectorAll('[data-ic]')) { const i = icon(li.dataset.ic); if (li.dataset.ic === 'grip') i.classList.add('grip-ic'); li.prepend(i); }
+$('pageInfo').append($('infoBtn').firstElementChild.cloneNode(true));
+$('pageInfo').onclick = () => { bookGuide.showModal(); bookGuide.scrollTop = 0; $('bookGuideTitle').focus(); };
+$('bookGuideClose').onclick = () => bookGuide.close();
+bookGuide.addEventListener('click', e => { if (e.target === bookGuide) { const r = bookGuide.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) bookGuide.close(); } });
 $('addForm').addEventListener('submit', e => {
   e.preventDefault(); const v = $('addInput').value.trim(); if (!v) return;
   $('addInput').value = ''; const id = addTask(openCat, v), r = rowEls.get(id);
@@ -748,12 +1013,11 @@ function makeRow(id) {
   ta.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } };
   ta.onblur = () => { const t = get(id); if (t) { ta.value = t.title; grow(ta); } };
   const pos = () => groupOf(get(id)).findIndex(t => t.id === id);
-  const z = el('button', { type: 'button', className: 'zbtn', onclick: () => openPick(id) });
-  const up = icBtn('up', 'Siirrä ylöspäin', () => reorder(id, pos() - 1)), down = icBtn('down', 'Siirrä alaspäin', () => reorder(id, pos() + 1));
   const nb = icBtn('note', 'Avaa muistilappu', () => openBig(id, null)), del = icBtn('trash', 'Poista tehtävä kokonaan', () => removeTask(id));
-  const grip = icBtn('grip', 'Vedä uuteen järjestykseen tai seinälle', null, 'grip'); grip.tabIndex = -1;
-  const row = el('li', { className: 'row' }, grip, ta, el('div', { className: 'acts' }, z, up, down, nb, del));
-  Object.assign(row, { ta, z, up, down, nb }); dragRow(id, row, grip); return row;
+  const grip = icBtn('grip', 'Vedä uuteen järjestykseen tai taululle', () => { if (row.moved) row.moved = false; else openPick(id); }, 'grip');
+  grip.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); reorder(id, Math.max(0, pos() + d)); grip.focus(); };
+  const dot = el('i', { className: 'dot' }), row = el('li', { className: 'row' }, grip, el('div', { className: 'ttl' }, dot, ta), el('div', { className: 'acts' }, nb, del));
+  Object.assign(row, { ta, dot, grip, nb }); dragRow(id, row, grip); return row;
 }
 function renderPage() {
   if (!openCat || !page.open) return;
@@ -767,9 +1031,8 @@ function renderPage() {
     if (box.children[i] !== r) box.insertBefore(r, box.children[i] || null);
     if (document.activeElement !== r.ta && r.ta.value !== t.title) r.ta.value = t.title;
     if (fresh) grow(r.ta);
-    r.z.dataset.zone = t.zone || ''; r.z.textContent = t.zone ? ZNAME[t.zone] : 'Seinälle';
-    r.z.setAttribute('aria-label', t.zone ? `Seinällä alueella ${ZNAME[t.zone]}. Vaihda aluetta.` : 'Siirrä Tehtäväseinälle');
-    r.up.disabled = list[i - 1]?.zone !== t.zone || !i; r.down.disabled = i === list.length - 1 || list[i + 1].zone !== t.zone;
+    r.dot.hidden = !t.zone; r.dot.dataset.zone = t.zone || ''; r.dot.title = t.zone ? 'Taululla: ' + ZNAME[t.zone] : '';
+    r.grip.setAttribute('aria-label', `${t.title}${t.zone ? ', taululla osiossa ' + ZNAME[t.zone] : ''}. Nuolinäppäimet vaihtavat järjestystä, Enter valitsee osion.`);
     r.nb.classList.toggle('has', !!t.notes.trim());
     r.nb.title = t.notes.trim() ? 'Avaa muistilappu (sisältää muistiinpanoja)' : 'Avaa muistilappu';
   });
@@ -782,12 +1045,12 @@ $('drop').append(...ZONES.map(([z, n]) => { const d = el('div', { textContent: n
 function dragRow(id, row, grip) {
   let ghost = null, start = null, target = null;
   const clear = () => { for (const r of rowEls.values()) r.classList.remove('before', 'after'); for (const d of $('drop').children) d.classList.remove('over'); };
-  grip.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); start = [e.clientX, e.clientY]; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointerdown', e => { if (e.button) return; row.moved = false; start = [e.clientX, e.clientY]; grip.setPointerCapture(e.pointerId); });
   grip.addEventListener('pointermove', e => {
     if (!start) return;
     if (!ghost) {
       if (Math.hypot(e.clientX - start[0], e.clientY - start[1]) < 5) return;
-      ghost = el('div', { className: 'ghost paper', textContent: get(id).title }); page.append(ghost); row.classList.add('lift'); $('drop').hidden = false;
+      ghost = el('div', { className: 'ghost paper', textContent: get(id).title }); page.append(ghost); row.moved = true; row.classList.add('lift'); $('drop').hidden = false;
     }
     ghost.style.left = e.clientX - 60 + 'px'; ghost.style.top = e.clientY - 20 + 'px';
     clear(); target = null;
@@ -937,25 +1200,154 @@ function renderBig(force) {
   setVal($('notes'), t.notes); $('catSel').value = t.cat; press(bigZones, t.zone); $('offBtn').hidden = !t.zone;
 }
 
+/* ---------- Arkisto ---------- */
+const arch = $('arch'), pocket = $('pocket'), leaf = $('leaf'), oldOne = $('oldOne'), BATCH = 120;
+const ACATS = [...CATS.map(c => c[0]), 'paiva'], aName = c => c === 'paiva' ? 'Päivän tehtävät' : nameOf(c);
+const olds = () => Object.values(docs).filter(d => d.kind === 'done').sort((a, b) => b.doneAt - a.doneAt);
+const plural = n => n === 1 ? '1 lappu' : n + ' lappua';
+let aCat = ACATS[0], aShown = BATCH, aBusy = false, oldId = null;
+$('archClose').append(icon('x'));
+const tabEls = ACATS.map((c, i) => {
+  const b = el('button', { type: 'button', onclick: () => pickTab(c) }, el('span')); b.id = 'tab-' + c; b.dataset.cat = c; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'leaf');
+  b.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (i + d + ACATS.length) % ACATS.length; pickTab(ACATS[n]); tabEls[n].focus(); };
+  return b;
+});
+$('tabs').append(...tabEls);
+function pickTab(c) { aCat = c; aShown = BATCH; $('archFind').value = ''; renderArch(); leaf.scrollTop = 0; }
+function oldCard(d) {
+  const small = el('small', { textContent: new Date(d.doneAt).toLocaleDateString('fi-FI', { day: 'numeric', month: 'numeric' }) });
+  if (d.zone) { const dot = el('i', { className: 'dot', title: ZNAME[d.zone] }); dot.dataset.zone = d.zone; small.prepend(dot); }
+  if (d.notes.trim()) small.append(icon('note'));
+  const b = el('button', { type: 'button', onclick: () => openOld(d.id) }, el('span', { className: 'paper' }, el('p', { textContent: soft(d.title) }), small));
+  b.dataset.cat = d.cat; b.setAttribute('aria-label', `${d.title}, kuitattu ${new Date(d.doneAt).toLocaleDateString('fi-FI')}. Avaa lappu.`);
+  return el('li', {}, b);
+}
+function renderArch() {
+  if (!arch.open) return;
+  const q = $('archFind').value.trim().toLocaleLowerCase('fi'), list = olds();
+  const hits = q ? list.filter(d => q.split(/\s+/).every(w => (d.title + ' ' + d.notes).toLocaleLowerCase('fi').includes(w))) : list.filter(d => d.cat === aCat);
+  for (const b of tabEls) {
+    const c = b.dataset.cat, on = !q && c === aCat, n = aName(c);
+    b.firstChild.textContent = n; b.setAttribute('aria-selected', on); b.tabIndex = on || q && c === aCat ? 0 : -1;
+    b.style.fontSize = ''; for (let f = parseFloat(getComputedStyle(b).fontSize); f > 10 && (b.firstChild.scrollHeight > b.firstChild.clientHeight + 1 || b.firstChild.scrollWidth > b.firstChild.clientWidth + 1 || b.firstChild.offsetWidth > b.clientWidth - 6); ) b.style.fontSize = --f + 'px';
+  }
+  const rest = ACATS.filter(c => q || c !== aCat);          // takana olevien osioiden reunat näkyvät alhaalla päällekkäin
+  $('sheets').replaceChildren(...rest.slice(0, 4).map((c, i) => { const e = el('div', { className: 'sheet' }); e.dataset.cat = c; e.style.bottom = i * 4 - 2 + 'px'; return e; }));
+  if (q) delete leaf.dataset.cat; else leaf.dataset.cat = aCat;
+  q ? leaf.removeAttribute('aria-labelledby') : leaf.setAttribute('aria-labelledby', 'tab-' + aCat);
+  const out = [el('h3', {}, q ? 'Hakutulokset ' : aName(aCat) + ' ', el('span', { textContent: plural(hits.length) }))];
+  if (!hits.length) out.push(el('p', { className: 'hint', textContent: q ? 'Hakusanalla ei löytynyt lappuja. Haku etsii lappujen nimistä ja muistiinpanoista.' : list.length ? 'Tässä osiossa ei ole vielä lappuja.' : 'Kun merkitset päivän tehtävän tehdyksi, sen lappu siirtyy tänne talteen.' }));
+  let head = null, ul = null;
+  for (const d of hits.slice(0, aShown)) {
+    const h = q ? aName(d.cat) : new Date(d.doneAt).toLocaleDateString('fi-FI', { month: 'long', year: 'numeric' });
+    if (h !== head) { head = h; ul = out.find(x => x.head === h); if (!ul) { ul = el('ul', { className: 'old' }); ul.head = h; out.push(el('h4', { textContent: h }), ul); } }
+    ul.append(oldCard(d));
+  }
+  if (hits.length > aShown) out.push(el('button', { type: 'button', className: 'btn more', textContent: 'Näytä vanhempia', onclick: () => { aShown += BATCH; renderArch(); } }));
+  const y = leaf.scrollTop; leaf.replaceChildren(...out); leaf.scrollTop = y;
+}
+$('archFind').oninput = () => { aShown = BATCH; renderArch(); leaf.scrollTop = 0; };
+const miniFrame = () => { const a = pocket.getBoundingClientRect(), b = $('archBtn').getBoundingClientRect(); return `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width},${b.height / a.height})`; };
+async function openArch() {
+  if (arch.open || aBusy) return; aBusy = true;
+  const box = $('case'), lid = $('lid'); box.classList.add('shut'); $('archFind').value = ''; aShown = BATCH;
+  const list = olds(); if (list.length && !list.some(d => d.cat === aCat)) aCat = list[0].cat;
+  arch.showModal(); renderArch(); leaf.scrollTop = 0; $('archTitle').focus({ preventScroll: true });
+  await played(pocket.animate([{ transform: miniFrame() }, { transform: 'none' }], { duration: ms(340), easing: 'cubic-bezier(.2,.8,.2,1)' }), 340);
+  const off = $('band').animate([{ transform: 'none' }, { transform: 'translateY(-10px) scaleY(1.08)', offset: .35 }, { transform: 'translateY(70px) scaleY(.5)', opacity: 0 }], { duration: ms(300), easing: 'ease-in', fill: 'forwards' });   // kuminauha irtoaa napista
+  await played(off, 300);
+  const up = lid.animate([{ transform: 'rotateX(0)' }, { transform: 'rotateX(88deg)' }], { duration: ms(300), easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+  await played(up, 300);
+  box.classList.remove('shut'); off.cancel(); up.cancel();
+  $('tabs').animate([{ transform: 'translateX(-100%)' }, { transform: 'none' }], { duration: ms(260), easing: 'ease-out' });
+  await played(box.firstElementChild.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: ms(260), easing: 'cubic-bezier(.1,.6,.3,1)' }), 260);
+  aBusy = false;
+}
+async function closeArch() {
+  if (!arch.open || aBusy) return; aBusy = true; document.activeElement?.blur?.();
+  const box = $('case');
+  const c = box.firstElementChild.animate([{ transform: 'none' }, { transform: 'scaleY(0)' }], { duration: ms(160), easing: 'ease-in', fill: 'forwards' }); await played(c, 160);
+  box.classList.add('shut'); c.cancel();
+  await played($('lid').animate([{ transform: 'rotateX(88deg)' }, { transform: 'rotateX(0)' }], { duration: ms(200), easing: 'ease-out' }), 200);
+  const a = pocket.animate([{ transform: 'none' }, { transform: miniFrame() }], { duration: ms(240), easing: 'ease-in', fill: 'forwards' }); await played(a, 240);
+  arch.close(); a.cancel(); box.classList.remove('shut'); aBusy = false;
+}
+$('archBtn').onclick = openArch; $('archClose').onclick = closeArch;
+arch.addEventListener('cancel', e => { if (e.target !== arch) return; e.preventDefault(); if ($('archFind').value) { $('archFind').value = ''; renderArch(); } else closeArch(); });
+arch.addEventListener('close', e => { if (e.target === arch && $('toast').parentNode === arch) document.body.append($('toast')); });
+arch.addEventListener('click', e => { if (e.target === arch || e.target.id === 'case') closeArch(); });
+function openOld(id) {
+  const d = docs['a-' + id]; if (!d) return; oldId = id;
+  $('oldPaper').dataset.cat = d.cat; $('oldTitle').textContent = d.title; $('oldText').textContent = d.notes; $('oldText').hidden = !d.notes.trim();
+  $('oldWhen').textContent = `Kuitattu ${new Date(d.doneAt).toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' })}${d.zone ? ', osio ' + ZNAME[d.zone] : ''}`;
+  $('oldBack').textContent = d.cat === 'paiva' ? 'Palauta päivän tehtäväksi' : 'Palauta vihkoon';
+  oldOne.showModal(); oldOne.scrollTop = 0; $('oldTitle').focus();
+}
+$('oldClose').onclick = () => oldOne.close();
+$('oldBack').onclick = () => {
+  const d = docs['a-' + oldId], now = Date.now(); if (!d) return oldOne.close();
+  if (d.cat === 'paiva') {
+    const k = [d.from, ...SLOTS].find(x => x && !docs['focus-' + x]?.text); if (!k) return toast('Päivän kaikki neljä kohtaa ovat täynnä. Tyhjennä ensin yksi.');
+    put('a-' + d.id, null); setSlot(k, d.title); oldOne.close(); render();
+    return toast(`Palautettu kohtaan ${SNAME[k]}`, () => { setSlot(k, ''); put('a-' + d.id, { ...d, updatedAt: Date.now() }); render(); });
+  }
+  put('a-' + d.id, null);
+  put('t-' + d.id, { kind: 'task', id: d.id, title: d.title, cat: d.cat, zone: null, notes: d.notes, order: Math.max(0, ...all().map(t => t.order)) + 1, wallOrder: null, slot: null, x: null, y: null, createdAt: d.createdAt, updatedAt: now });
+  oldOne.close(); render();
+  toast(`Palautettu vihkoon: ${nameOf(d.cat)}`, () => { put('t-' + d.id, null); put('a-' + d.id, { ...d, updatedAt: Date.now() }); render(); });
+};
+$('oldDel').onclick = () => { const d = docs['a-' + oldId]; oldOne.close(); if (!d) return; put('a-' + d.id, null); render(); toast(`Poistettu: ${d.title}`, () => { put('a-' + d.id, { ...d, updatedAt: Date.now() }); render(); }); };
+oldOne.addEventListener('close', () => { if ($('toast').parentNode === oldOne) arch.append($('toast')); });
+oldOne.addEventListener('click', e => { if (e.target === oldOne) { const r = oldOne.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) oldOne.close(); } });
+
 /* ---------- Päivän tärkeimmät ---------- */
 for (const k of SLOTS) {
   const t = $('f-' + k);
   t.oninput = () => { if (t.value.includes('\n')) t.value = t.value.replace(/\n/g, ' '); grow(t); setSlot(k, t.value); renderDay(); };
   t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } };
 }
+/* Kuittaus: vihreä merkki näkyy hetken, tehtävä liukuu oikealle ja kohta palaa tyhjäksi. Uusi painallus merkin aikana peruu. */
+const finishing = {};
+function archive(k, d) {                  // siirtää tehtävän arkistoon ja palauttaa kumoamisen
+  const now = Date.now(), t = d.taskId && get(d.taskId), id = t ? t.id : now.toString(36) + Math.random().toString(36).slice(2, 8);
+  put('a-' + id, { kind: 'done', id, title: t ? t.title : d.text.trim(), cat: t ? t.cat : 'paiva', zone: t?.zone || null, notes: t?.notes || '', from: k, createdAt: t?.createdAt || now, doneAt: now, updatedAt: now });
+  if (t) put('t-' + id, null);
+  setSlot(k, '');
+  return () => { put('a-' + id, null); if (t) put('t-' + id, { ...t, updatedAt: Date.now() }); setSlot(k, d.text, d.taskId || null); render(); };
+}
+function finish(k) {
+  const t = $('f-' + k), b = t.nextElementSibling, d = docs['focus-' + k];
+  const reset = () => { delete finishing[k]; b.classList.remove('on'); b.removeAttribute('aria-pressed'); t.readOnly = false; };
+  if (finishing[k] === 'liuku') return;
+  if (finishing[k]) { clearTimeout(finishing[k]); reset(); return; }
+  if (!d?.text.trim()) return;
+  b.classList.add('on'); b.setAttribute('aria-pressed', true); t.readOnly = true;
+  finishing[k] = setTimeout(async () => {
+    finishing[k] = 'liuku';
+    const far = `translateX(${t.offsetWidth + 90}px)`, a = t.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: far, opacity: 0 }], { duration: ms(480), easing: 'cubic-bezier(.5,0,.85,.5)', fill: 'forwards' });
+    const leaving = d.taskId && get(d.taskId)?.zone && docs['focus-' + k]?.text === d.text && notes.get(d.taskId);   // lappu irtoaa samalla taululta
+    if (leaving) leaving.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px) scale(1.06)', opacity: 1, offset: .35 }, { transform: 'translate(40px,30px) scale(.5)', opacity: 0 }], { duration: ms(480), fill: 'forwards' });
+    await played(a, 480);
+    const same = docs['focus-' + k]?.text === d.text, undo = same && archive(k, d);
+    reset(); t.blur(); render(); a.cancel();
+    if (!undo && leaving) leaving.getAnimations().forEach(x => x.cancel());
+    if (undo) toast(`Tehty: ${d.text}. Lappu on arkistossa.`, undo);
+  }, 800);
+}
+for (const k of SLOTS) { const b = $('f-' + k).nextElementSibling; b.append(icon('check')); b.onclick = () => finish(k); }
 function renderDay() {
   const day = new Date().toLocaleDateString('fi-FI', { weekday: 'long', day: 'numeric', month: 'numeric' });
   if ($('day').textContent !== day) $('day').textContent = day;
   for (const k of SLOTS) {
     const t = $('f-' + k), d = docs['focus-' + k], task = d?.taskId && get(d.taskId);
     if (task?.zone) t.parentNode.dataset.cat = task.cat; else delete t.parentNode.dataset.cat;   // seinällä oleva lappu antaa kohdalle värinsä, muuten beige
-    setVal(t, d?.text || ''); grow(t);
+    setVal(t, d?.text || ''); grow(t); t.nextElementSibling.disabled = !d?.text.trim() && !finishing[k];
   }
 }
 const daySize = new ResizeObserver(() => { for (const k of SLOTS) grow($('f-' + k)); for (const r of rowEls.values()) grow(r.ta); renderNames(false); if (big.open) renderBig(true); });
 addEventListener('focus', renderDay);
 
-function render() { renderWall(); renderDay(); layout(); renderCols(); renderNames(); renderPage(); renderBig(); }
+function render() { renderWall(); renderDay(); layout(); renderCols(); renderNames(); renderPage(); renderBig(); renderArch(); }
 start();
 
 /* ---------- Puhelinversio: toimii ilman nettiä ja pyytää selainta säilyttämään tiedot ---------- */
