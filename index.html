@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Tehtäväseinä</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nOKIoJZBSimK8qmViYI1eVUnTnfx878ZG8oq/TXdZpo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LwyEgNnq9pXz56h8TUX4EYg0oY6yLFziR+BG23lrNT0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="description" content="Tehtävät korkkitaululla ja vihkossa.">
@@ -201,7 +201,10 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 .row.new{animation:mark 1.2s}
 @keyframes mark{from{background:#fff3a3}}
 @media(hover:hover){.ic:not(:disabled):hover,.btn:not(.dark):hover{background:#e8eff1}}
-@media(max-width:640px){.row textarea{font-size:20px}.row .ic:not(.grip){width:40px}}
+#rows{overflow-x:clip}
+.row .done{margin:0 2px 0 8px}.row .done::after{inset:-9px -8px -9px -7px}
+.row textarea:read-only{cursor:default}
+@media(max-width:640px){.row{grid-template-columns:38px minmax(0,1fr) auto}.row textarea{font-size:20px}.row .grip{width:38px}.row .ic:not(.grip){width:36px}.row .acts{gap:0}.row .done{margin-left:7px}}
 .none{color:var(--soft);font:21px/1.4 var(--hand);padding:18px 6px}
 .add{position:sticky;bottom:0;background:#fdfdfa;display:flex;gap:10px;padding:12px 0 16px;border-top:2px solid var(--rule)}
 .add input{flex:1;min-height:48px;border:1px solid #8b979b;border-radius:8px;background:#fff;padding:6px 12px;font:21px/1.2 var(--hand)}
@@ -363,7 +366,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 #oldOne [hidden]{display:none}
 
 /* Suuri lappu */
-#big{overflow:auto}
+#big{overflow:hidden auto}
 #big::backdrop{background:#0a1c1fcc;animation:fade .3s}
 #big.bye::backdrop{opacity:0;transition:opacity .25s}
 @keyframes fade{from{opacity:0}}
@@ -374,14 +377,20 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
 .face.paper{padding:13% 8% 8%;box-shadow:0 2px 3px #0004,0 30px 40px -18px #000c}
 .face .pin{width:30px;top:-10px}
 .face.back{transform:rotateY(180deg);background:linear-gradient(200deg,#0000,#0000000d),var(--p);display:flex;flex-direction:column;gap:6px;padding:6% 6% 5%;border-radius:1px 1px 14px 2px/1px 1px 4px 2px}
-#bigText{margin:0;width:100%;max-height:100%;overflow:hidden;text-align:center;font-family:var(--hand);line-height:1.12;hyphens:auto}
+#big .done{width:36px;height:36px;border-radius:8px;flex:none}
+#big .done:not(.on){border-color:#5f5a48}
+#big .done svg{width:29px;height:29px}
+#front .done{position:absolute;right:5.5%;bottom:5.5%}
+#front.tight{padding-bottom:calc(5.5% + 44px)}   /* pitkä nimi ei mene ruudun alle */
+.back .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+#bigText{margin:0;padding-bottom:.16em;width:100%;max-height:100%;overflow:hidden;text-align:center;font-family:var(--hand);line-height:1.12;hyphens:auto}
 #bigEdit{width:100%;height:100%;border:2px dashed #0006;background:#fff6;border-radius:6px;text-align:center;font:30px/1.15 var(--hand);padding:10px}
 .back label{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none;overflow-wrap:anywhere}
 #notes{flex:1;width:100%;border:0;border-radius:3px;padding:0 6px;background:linear-gradient(#0000 27px,#0000002b 0) 0 0/100% 28px local;font:20px/28px var(--hand);cursor:text}
 .back small{font-size:13px;color:#4a4a3c}
 .tools{width:min(100%,460px);display:grid;gap:10px;flex:none}
 .tools .zones{grid-template-columns:repeat(4,minmax(0,1fr))}
-.tools .zones button{font-size:clamp(13px,3.4vw,15px);padding:4px}
+.tools .zones button{font-size:clamp(12px,3.4vw,15px);padding:4px 2px}
 .tools .line{display:flex;flex-wrap:wrap;gap:8px}
 .tools .line .btn{flex:1 1 auto;padding-inline:10px;white-space:nowrap}
 @media(max-width:480px){.tools .line .btn{padding-inline:6px;font-size:15px;gap:6px}}
@@ -483,6 +492,7 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
     <li data-ic="board"><span><b>Siirrä korkkitaululle</b>Vedä pisteistä oikeaan yläkulmaan ilmestyvälle taululle tai napauta pisteitä ja valitse osio.</span></li>
     <li><i class="dot" data-zone="prio"></i><span><b>Värillinen nasta</b>Tehtävä on jo taululla, ja väri kertoo osion. Järjestys vaihtuu saman osion sisällä.</span></li>
     <li data-ic="note"><span><b>Avaa muistilappu</b>Kääntöpuolella on tilaa muistiinpanoille.</span></li>
+    <li data-ic="check"><span><b>Merkitse tehdyksi</b>Rastita ruutu, niin tehtävä siirtyy arkistoon.</span></li>
     <li data-ic="trash"><span><b>Poista tehtävä</b>Se poistuu vihkosta ja taululta.</span></li>
     <li data-ic="hand"><span><b>Suoraan etusivulta</b>Pidä tehtävää hetki pohjassa ja vedä se taululle avaamatta vihkoa.</span></li>
   </ul>
@@ -517,8 +527,8 @@ dialog{border:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;hei
   <div class="stage">
     <div id="fly">
       <div id="turn">
-        <div class="face paper" id="front"><i class="pin"></i><p id="bigText"></p><textarea id="bigEdit" maxlength="200" aria-label="Tehtävän nimi" hidden></textarea></div>
-        <div class="face paper back" id="back"><label for="notes" id="backTitle"></label><textarea id="notes" maxlength="20000" placeholder="Kirjoita muistiinpanoja…"></textarea><small>Tallentuu automaattisesti. Käännä lappu napauttamalla sen reunaa.</small></div>
+        <div class="face paper" id="front"><i class="pin"></i><p id="bigText"></p><textarea id="bigEdit" maxlength="200" aria-label="Tehtävän nimi" hidden></textarea><button class="done" type="button" aria-label="Merkitse tehdyksi" title="Merkitse tehdyksi"></button></div>
+        <div class="face paper back" id="back"><label for="notes" id="backTitle"></label><textarea id="notes" maxlength="20000" placeholder="Kirjoita muistiinpanoja…"></textarea><div class="foot"><small>Tallentuu automaattisesti. Käännä lappu napauttamalla sen reunaa.</small><button class="done" type="button" aria-label="Merkitse tehdyksi" title="Merkitse tehdyksi"></button></div></div>
       </div>
     </div>
     <div class="tools">
@@ -1020,8 +1030,9 @@ function makeRow(id) {
   const nb = icBtn('note', 'Avaa muistilappu', () => openBig(id, null)), del = icBtn('trash', 'Poista tehtävä kokonaan', () => removeTask(id));
   const grip = icBtn('grip', 'Vedä uuteen järjestykseen tai taululle', () => { if (row.moved) row.moved = false; else openPick(id); }, 'grip');
   grip.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); reorder(id, Math.max(0, pos() + d)); grip.focus(); };
-  const dot = el('i', { className: 'dot' }), row = el('li', { className: 'row' }, grip, el('div', { className: 'ttl' }, dot, ta), el('div', { className: 'acts' }, nb, del));
-  Object.assign(row, { ta, dot, grip, nb }); dragRow(id, row, grip); return row;
+  const done = el('button', { type: 'button', className: 'done', title: 'Merkitse tehdyksi', onclick: () => tick(id) }, icon('check'));
+  const dot = el('i', { className: 'dot' }), row = el('li', { className: 'row' }, grip, el('div', { className: 'ttl' }, dot, ta), el('div', { className: 'acts' }, nb, del, done));
+  Object.assign(row, { ta, dot, grip, nb, done }); dragRow(id, row, grip); return row;
 }
 function renderPage() {
   if (!openCat || !page.open) return;
@@ -1037,6 +1048,7 @@ function renderPage() {
     if (fresh) grow(r.ta);
     r.dot.hidden = !t.zone; r.dot.dataset.zone = t.zone || ''; r.dot.title = t.zone ? 'Taululla: ' + ZNAME[t.zone] : '';
     r.grip.setAttribute('aria-label', `${t.title}${t.zone ? ', taululla osiossa ' + ZNAME[t.zone] : ''}. Nuolinäppäimet vaihtavat järjestystä, Enter valitsee osion.`);
+    r.done.setAttribute('aria-label', `${t.title}: merkitse tehdyksi`);
     r.nb.classList.toggle('has', !!t.notes.trim());
     r.nb.title = t.notes.trim() ? 'Avaa muistilappu (sisältää muistiinpanoja)' : 'Avaa muistilappu';
   });
@@ -1183,13 +1195,14 @@ big.addEventListener('close', () => {
 });
 big.addEventListener('cancel', e => { e.preventDefault(); closeBig(); });
 big.addEventListener('click', e => { if (e.target === big || e.target.classList.contains('stage')) closeBig(); });
-turn.addEventListener('click', e => { if (!e.target.closest('textarea,label')) flip(); });
+turn.addEventListener('click', e => { if (!e.target.closest('textarea,label,button')) flip(); });
+const bigDone = [...turn.querySelectorAll('.done')]; for (const b of bigDone) { b.append(icon('check')); b.onclick = () => { if (!bigBusy) tick(bigId); }; }
 $('flipBtn').onclick = flip; $('bigClose').onclick = closeBig;
 $('offBtn').onclick = () => { const id = bigId; closeBig().then(() => setZone(id, null)); };
 $('catSel').onchange = e => { const o = Math.max(0, ...all().map(t => t.order)) + 1; patch(bigId, { cat: e.target.value, order: o }); };
 $('notes').oninput = e => patch(bigId, { notes: e.target.value });
 function editTitle(on) {
-  const t = $('bigEdit'); t.hidden = !on; $('bigText').hidden = on;
+  const t = $('bigEdit'); t.hidden = !on; $('bigText').hidden = on; $('front').classList.toggle('tight', on);
   if (on) { t.value = get(bigId).title; t.focus(); t.select(); } else if (big.open) renderBig(true);
 }
 $('editBtn').onclick = async () => { if (flipped) await flip(); $('bigEdit').hidden ? editTitle(true) : editTitle(false); };
@@ -1199,9 +1212,13 @@ function renderBig(force) {
   if (!big.open || !bigId) return;
   const t = get(bigId); if (!t) { big.close(); return; }
   fly.dataset.cat = t.cat; $('front').dataset.zone = t.zone || ''; $('front').querySelector('.pin').hidden = !t.zone;
-  if ((force || bigTitle !== t.title) && !$('bigText').hidden) { bigTitle = t.title; fit($('bigText'), t.title, $('front'), 54, 20); }
+  if ((force || bigTitle !== t.title) && !$('bigText').hidden) {
+    const p = $('bigText'), f = $('front'), go = () => fit(p, t.title, f, 54, 20);
+    bigTitle = t.title; f.classList.remove('tight'); go();
+    if (p.offsetTop + p.offsetHeight > bigDone[0].offsetTop - 4) { f.classList.add('tight'); go(); }
+  }
   $('backTitle').textContent = 'Muistiinpanot: ' + t.title;
-  setVal($('notes'), t.notes); $('catSel').value = t.cat; press(bigZones, t.zone); $('offBtn').hidden = !t.zone;
+  setVal($('notes'), t.notes); $('catSel').value = t.cat; press(bigZones, t.zone); $('offBtn').hidden = !t.zone; paintTicks();
 }
 
 /* ---------- Arkisto ---------- */
@@ -1240,7 +1257,7 @@ function renderArch() {
   if (q) delete leaf.dataset.cat; else leaf.dataset.cat = aCat;
   q ? leaf.removeAttribute('aria-labelledby') : leaf.setAttribute('aria-labelledby', 'tab-' + aCat);
   const out = [el('h3', {}, q ? 'Hakutulokset ' : aName(aCat) + ' ', el('span', { textContent: plural(hits.length) }))];
-  if (!hits.length) out.push(el('p', { className: 'hint', textContent: q ? 'Hakusanalla ei löytynyt lappuja. Haku etsii lappujen nimistä ja muistiinpanoista.' : list.length ? 'Tässä osiossa ei ole vielä lappuja.' : 'Kun merkitset päivän tehtävän tehdyksi, sen lappu siirtyy tänne talteen.' }));
+  if (!hits.length) out.push(el('p', { className: 'hint', textContent: q ? 'Hakusanalla ei löytynyt lappuja. Haku etsii lappujen nimistä ja muistiinpanoista.' : list.length ? 'Tässä osiossa ei ole vielä lappuja.' : 'Kun merkitset tehtävän tehdyksi, sen lappu siirtyy tänne talteen.' }));
   let head = null, ul = null;
   for (const d of hits.slice(0, aShown)) {
     const h = q ? aName(d.cat) : new Date(d.doneAt).toLocaleDateString('fi-FI', { month: 'long', year: 'numeric' });
@@ -1318,12 +1335,47 @@ for (const k of SLOTS) {
 }
 /* Kuittaus: vihreä merkki näkyy hetken, tehtävä liukuu oikealle ja kohta palaa tyhjäksi. Uusi painallus merkin aikana peruu. */
 const finishing = {};
-function archive(k, d) {                  // siirtää tehtävän arkistoon ja palauttaa kumoamisen
-  const now = Date.now(), t = d.taskId && get(d.taskId), id = t ? t.id : now.toString(36) + Math.random().toString(36).slice(2, 8);
-  put('a-' + id, { kind: 'done', id, title: t ? t.title : d.text.trim(), cat: t ? t.cat : 'paiva', zone: t?.zone || null, notes: t?.notes || '', from: k, createdAt: t?.createdAt || now, doneAt: now, updatedAt: now });
-  if (t) put('t-' + id, null);
+function archiveTask(id) {                // siirtää tehtävän vihkosta, taululta ja päivän kohdista arkistoon ja palauttaa kumoamisen
+  const now = Date.now(), t = get(id), tied = SLOTS.map(k => [k, docs['focus-' + k]]).filter(([, d]) => d?.taskId === id);
+  put('a-' + id, { kind: 'done', id, title: t.title, cat: t.cat, zone: t.zone || null, notes: t.notes || '', from: tied[0]?.[0] || null, createdAt: t.createdAt || now, doneAt: now, updatedAt: now });
+  put('t-' + id, null);
+  for (const [k] of tied) setSlot(k, '');
+  return () => { put('a-' + id, null); put('t-' + id, { ...t, updatedAt: Date.now() }); for (const [k, d] of tied) if (!docs['focus-' + k]?.text) setSlot(k, d.text, id); render(); };
+}
+function archive(k, d) {                  // päivän kohta: vihkon tehtävä tai suoraan kirjoitettu teksti
+  if (d.taskId && get(d.taskId)) return archiveTask(d.taskId);
+  const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+  put('a-' + id, { kind: 'done', id, title: d.text.trim(), cat: 'paiva', zone: null, notes: '', from: k, createdAt: now, doneAt: now, updatedAt: now });
   setSlot(k, '');
-  return () => { put('a-' + id, null); if (t) put('t-' + id, { ...t, updatedAt: Date.now() }); setSlot(k, d.text, d.taskId || null); render(); };
+  return () => { put('a-' + id, null); setSlot(k, d.text); render(); };
+}
+const fallOff = n => n.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px) scale(1.06)', opacity: 1, offset: .35 }, { transform: 'translate(40px,30px) scale(.5)', opacity: 0 }], { duration: ms(480), fill: 'forwards' });   // lappu irtoaa taululta
+/* Kuittaus vihkon riviltä ja avatusta lapusta: sama merkki, sama viive ja peruminen kuin päivän kohdissa */
+const ticks = new Map();                  // tehtävän id → ajastin tai 'liuku'
+function paintTicks() {
+  const set = (b, on) => { b.classList.toggle('on', on); on ? b.setAttribute('aria-pressed', true) : b.removeAttribute('aria-pressed'); };
+  for (const [id, r] of rowEls) { set(r.done, ticks.has(id)); r.ta.readOnly = ticks.has(id); }
+  for (const b of bigDone) set(b, ticks.has(bigId));
+}
+function tick(id) {
+  const now = ticks.get(id); if (now === 'liuku' || !get(id)) return;
+  if (now) { clearTimeout(now); ticks.delete(id); } else ticks.set(id, setTimeout(() => leave(id), 800));
+  paintTicks();
+}
+async function leave(id) {
+  const t = get(id); if (!t) { ticks.delete(id); return paintTicks(); }
+  ticks.set(id, 'liuku');
+  const slide = { duration: ms(480), easing: 'cubic-bezier(.5,0,.85,.5)', fill: 'forwards' }, inBig = big.open && bigId === id && !bigBusy, row = page.open && rowEls.get(id), run = [];
+  if (inBig) { bigBusy = true; editTitle(false); big.classList.add('bye'); run.push(fly.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: `translateX(${(innerWidth + fly.offsetWidth) / 2}px) rotate(5deg)`, opacity: 0 }], slide)); }
+  else if (row) run.push(row.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: 'translateX(100%)', opacity: 0 }], slide));
+  else if (notes.get(id)) run.push(fallOff(notes.get(id)));
+  if (run[0]) await played(run[0], 480);
+  const here = row && row.contains(document.activeElement), undo = get(id) && archiveTask(id), title = (docs['a-' + id] || t).title;
+  ticks.delete(id); if (inBig) { bigBusy = false; big.close(); }
+  render(); paintTicks();
+  if (!undo) return;
+  if (here) ($('rows').querySelector('.done') || $('addInput')).focus({ preventScroll: true });
+  toast(`Tehty: ${title}. Lappu on arkistossa.`, undo);
 }
 function finish(k) {
   const t = $('f-' + k), b = t.nextElementSibling, d = docs['focus-' + k];
@@ -1336,7 +1388,7 @@ function finish(k) {
     finishing[k] = 'liuku';
     const far = `translateX(${t.offsetWidth + 90}px)`, a = t.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .7 }, { transform: far, opacity: 0 }], { duration: ms(480), easing: 'cubic-bezier(.5,0,.85,.5)', fill: 'forwards' });
     const leaving = d.taskId && get(d.taskId)?.zone && docs['focus-' + k]?.text === d.text && notes.get(d.taskId);   // lappu irtoaa samalla taululta
-    if (leaving) leaving.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-14px) scale(1.06)', opacity: 1, offset: .35 }, { transform: 'translate(40px,30px) scale(.5)', opacity: 0 }], { duration: ms(480), fill: 'forwards' });
+    if (leaving) fallOff(leaving);
     await played(a, 480);
     const same = docs['focus-' + k]?.text === d.text, undo = same && archive(k, d);
     reset(); t.blur(); render(); a.cancel();
